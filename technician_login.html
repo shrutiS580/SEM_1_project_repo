@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMMS - Manage Technicians</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>🏭 IMMS</h2>
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="dashboard.html#machines">⚙️ Machines</a>
+        <a href="dashboard.html#requests">📋 Maintenance Requests</a>
+        <a class="active" href="technician.html">👥 Technicians</a>
+        <a href="dashboard.html#history">🗂️ Maintenance History</a>
+        <a href="dashboard.html#reports">📊 Reports</a>
+        <a class="logout" href="login.html">🚪 Logout</a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <h2>Technician Management</h2>
+            <span>👤 Admin</span>
+        </header>
+
+        <section class="content">
+            <div class="welcome">
+                <div>
+                    <h1>Technicians</h1>
+                    <p>View your registered maintenance technicians.</p>
+                </div>
+            </div>
+
+            <div class="table-panel">
+                <h3>Technician List</h3>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Technician ID</th>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>TECH-001</td>
+                                <td>Amit Sharma</td>
+                                <td>Electrical</td>
+                                <td>Sample contact</td>
+                                <td>Available</td>
+                            </tr>
+
+                            <tr>
+                                <td>TECH-002</td>
+                                <td>Rohit Patil</td>
+                                <td>Mechanical</td>
+                                <td>Sample contact</td>
+                                <td>Available</td>
+                            </tr>
+
+                            <tr>
+                                <td>TECH-003</td>
+                                <td>Sneha More</td>
+                                <td>General Maintenance</td>
+                                <td>Sample contact</td>
+                                <td>Assigned</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+</div>
+
+</body>
+</html>
