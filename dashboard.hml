@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMMS - Admin Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h2>🏭 IMMS</h2>
+        <a class="active" href="dashboard.html">🏠 Dashboard</a>
+        <a href="#machines">⚙️ Machines</a>
+        <a href="#requests">📋 Maintenance Requests</a>
+        <a href="technician.html">👥 Technicians</a>
+        <a href="#history">🗂️ Maintenance History</a>
+        <a href="#reports">📊 Reports</a>
+        <a class="logout" href="login.html">🚪 Logout</a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <h2>⚙ Industrial Maintenance Management System</h2>
+            <span>🔔 &nbsp; 👤 Admin</span>
+        </header>
+
+        <section class="content">
+            <div class="welcome">
+                <div>
+                    <h1>Welcome, Admin</h1>
+                    <p>Here is an overview of your machines and maintenance activities.</p>
+                </div>
+                <span id="today"></span>
+            </div>
+
+            <div class="cards">
+                <div class="card blue">
+                    <p>Total Machines</p>
+                    <h2>5</h2>
+                    <small>Registered machines</small>
+                </div>
+                <div class="card red">
+                    <p>Total Requests</p>
+                    <h2>8</h2>
+                    <small>Maintenance requests</small>
+                </div>
+                <div class="card yellow">
+                    <p>In Progress</p>
+                    <h2>3</h2>
+                    <small>Requests in progress</small>
+                </div>
+                <div class="card green">
+                    <p>Completed</p>
+                    <h2>3</h2>
+                    <small>Requests completed</small>
+                </div>
+            </div>
+
+            <div class="panels">
+                <div class="panel">
+                    <h3>Maintenance Requests by Status</h3>
+                    <div class="donut"></div>
+                    <div class="legend">
+                        <p>🔴 Pending: 1</p>
+                        <p>🟠 Assigned: 1</p>
+                        <p>🔵 In Progress: 3</p>
+                        <p>🟢 Completed: 3</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Machines by Location</h3>
+                    <div class="bars">
+                        <div><span style="height: 100%"></span><p>Plant A</p><b>2</b></div>
+                        <div><span style="height: 50%"></span><p>Plant B</p><b>1</b></div>
+                        <div><span style="height: 50%"></span><p>Plant C</p><b>1</b></div>
+                        <div><span style="height: 50%"></span><p>Warehouse</p><b>1</b></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-panel" id="requests">
+                <h3>Recent Maintenance Requests</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Machine Name</th>
+                                <th>Problem</th>
+                                <th>Technician</th>
+                                <th>Status</th>
+                                <th>Reported Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>MR-001</td><td>CNC Machine 01</td><td>Motor not working</td><td>Amit Sharma</td><td>In Progress</td><td>06 Oct 2026</td></tr>
+                            <tr><td>MR-002</td><td>Compressor 02</td><td>High noise level</td><td>Rohit Patil</td><td>Assigned</td><td>07 Oct 2026</td></tr>
+                            <tr><td>MR-003</td><td>Generator 01</td><td>Overheating</td><td>Sneha More</td><td>Pending</td><td>08 Oct 2026</td></tr>
+                            <tr><td>MR-004</td><td>Lathe Machine 03</td><td>Tool wear</td><td>Amit Sharma</td><td>Completed</td><td>09 Oct 2026</td></tr>
+                            <tr><td>MR-005</td><td>Boiler 01</td><td>Pressure drop</td><td>Rohit Patil</td><td>Completed</td><td>10 Oct 2026</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.getElementById("today").textContent =
+        "📅 " + new Date().toLocaleDateString();
+</script>
+
+</body>
+</html>
