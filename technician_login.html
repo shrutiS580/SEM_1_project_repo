@@ -1,87 +1,97 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMMS - Manage Technicians</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <title>IMMS - Technician Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="layout">
+<div class="login-container">
+    <div class="left-panel">
+        <div class="logo">⚙</div>
+        <h1>Industrial Maintenance Management System</h1>
+        <div class="line"></div>
+        <p>Manage your assigned maintenance tasks and machine activities efficiently.</p>
+    </div>
 
-    <aside class="sidebar">
-        <h2>🏭 IMMS</h2>
-        <a href="dashboard.html">🏠 Dashboard</a>
-        <a href="dashboard.html#machines">⚙️ Machines</a>
-        <a href="dashboard.html#requests">📋 Maintenance Requests</a>
-        <a class="active" href="technician.html">👥 Technicians</a>
-        <a href="dashboard.html#history">🗂️ Maintenance History</a>
-        <a href="dashboard.html#reports">📊 Reports</a>
-        <a class="logout" href="login.html">🚪 Logout</a>
-    </aside>
+    <div class="right-panel">
+        <div class="login-box">
+            <div class="security-icon">🔐</div>
+            <h2>Technician Login</h2>
+            <p class="subtitle">Please sign in to continue</p>
 
-    <main class="main">
-        <header class="topbar">
-            <h2>Technician Management</h2>
-            <span>👤 Admin</span>
-        </header>
-
-        <section class="content">
-            <div class="welcome">
-                <div>
-                    <h1>Technicians</h1>
-                    <p>View your registered maintenance technicians.</p>
+            <form id="loginForm">
+                <div class="input-box">
+                    <span>👤</span>
+                    <input type="text" id="username"
+                           placeholder="Technician username" required>
                 </div>
-            </div>
 
-            <div class="table-panel">
-                <h3>Technician List</h3>
-
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Technician ID</th>
-                                <th>Name</th>
-                                <th>Specialization</th>
-                                <th>Phone</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <tr>
-                                <td>TECH-001</td>
-                                <td>Amit Sharma</td>
-                                <td>Electrical</td>
-                                <td>Sample contact</td>
-                                <td>Available</td>
-                            </tr>
-
-                            <tr>
-                                <td>TECH-002</td>
-                                <td>Rohit Patil</td>
-                                <td>Mechanical</td>
-                                <td>Sample contact</td>
-                                <td>Available</td>
-                            </tr>
-
-                            <tr>
-                                <td>TECH-003</td>
-                                <td>Sneha More</td>
-                                <td>General Maintenance</td>
-                                <td>Sample contact</td>
-                                <td>Assigned</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="input-box">
+                    <span>🔒</span>
+                    <input type="password" id="password"
+                           placeholder="Password" required>
+                    <button type="button" id="togglePassword">👁</button>
                 </div>
-            </div>
-        </section>
-    </main>
 
+                <p id="errorMessage" class="error-message"></p>
+
+                <button type="submit" class="login-btn">
+                    Sign In as Technician
+                </button>
+            </form>
+
+            <div class="or"><span></span> OR <span></span></div>
+
+            <a href="login.html" class="technician-btn">
+                👤 Login as Admin
+            </a>
+
+            <p class="contact">
+                Demo technician: tech001 / tech123
+            </p>
+        </div>
+    </div>
 </div>
+
+<script>
+    const password = document.getElementById("password");
+
+    document.getElementById("togglePassword")
+        .addEventListener("click", function () {
+            password.type =
+                password.type === "password" ? "text" : "password";
+        });
+
+    document.getElementById("loginForm")
+        .addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value;
+
+            const enteredPassword = password.value;
+
+            if (username === "tech001" &&
+                enteredPassword === "tech123") {
+
+                sessionStorage.setItem(
+                    "technicianLoggedIn", "true"
+                );
+
+                window.location.href =
+                    "technician_dashboard.html";
+
+            } else {
+                document.getElementById("errorMessage")
+                    .textContent =
+                    "Invalid technician username or password.";
+            }
+        });
+</script>
 
 </body>
 </html>
