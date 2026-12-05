@@ -1,139 +1,239 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMMS - Technician Dashboard</title>
-    <link rel="stylesheet" href="technician_dashboard.css">
+
+    <title>MaintainIQ - Technician Login</title>
+
+    <link rel="stylesheet" href="techincianstyle.css">
 </head>
+
 <body>
 
-<div class="layout">
+    <main class="login-page">
 
-    <aside class="sidebar">
-        <h2>🏭 IMMS</h2>
-        <a class="active" href="technician_dashboard.html">🏠 My Dashboard</a>
-        <a href="#tasks">📋 Assigned Tasks</a>
-        <a href="#history">🗂️ Work History</a>
-        <a href="login.html" class="logout">🚪 Logout</a>
-    </aside>
+        <!-- LEFT PANEL -->
 
-    <main class="main">
+        <section class="brand-panel">
 
-        <header class="topbar">
-            <h2>⚙ Industrial Maintenance Management System</h2>
-            <span>👷 Technician</span>
-        </header>
+            <div class="brand-content">
 
-        <section class="content">
+                <div class="brand">
 
-            <div class="welcome">
-                <div>
-                    <h1>Welcome, Technician</h1>
-                    <p>Manage your assigned maintenance tasks.</p>
+                    <div class="brand-icon">⌁</div>
+
+                    <div>
+                        <h2>MaintainIQ</h2>
+                        <span>PLANT OPERATIONS</span>
+                    </div>
+
                 </div>
-                <span id="today"></span>
+
+                <div class="tag">
+                    <span></span>
+                    TECHNICIAN WORKSPACE
+                </div>
+
+                <h1>
+                    Keep every<br>
+                    machine<br>
+                    <em>running at its best.</em>
+                </h1>
+
+                <p class="brand-description">
+                    One secure workspace for your machines,
+                    assigned maintenance requests, technicians,
+                    repair costs, and complete service history.
+                </p>
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <strong>124</strong>
+                        <small>MACHINES</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <strong>96.8%</strong>
+                        <small>AVAILABILITY</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <strong>24/7</strong>
+                        <small>MONITORING</small>
+                    </div>
+
+                </div>
+
+                <footer>
+                    © 2025 MaintainIQ · Technician Portal
+                </footer>
+
             </div>
 
-            <div class="cards">
-                <div class="card blue">
-                    <p>Assigned Tasks</p>
-                    <h2>3</h2>
+            <div class="circle circle-one"></div>
+            <div class="circle circle-two"></div>
+
+        </section>
+
+
+        <!-- RIGHT PANEL -->
+
+        <section class="form-panel">
+
+            <div class="decor-circle"></div>
+
+            <div class="login-content">
+
+                <header class="welcome">
+
+                    <span>SECURE ACCESS PORTAL</span>
+
+                    <h2>Welcome back</h2>
+
+                    <p>
+                        Select your workspace role and sign in to continue.
+                    </p>
+
+                </header>
+
+
+                <!-- ROLE SELECTION -->
+
+                <div class="role-options">
+
+                    <button
+                        class="role-card"
+                        type="button"
+                        onclick="window.location.href='login.html'">
+
+                        <span class="role-icon">⚙</span>
+
+                        <span class="role-copy">
+                            <strong>Administrator</strong>
+                            <small>Full system access</small>
+                        </span>
+
+                        <span class="radio-dot"></span>
+
+                    </button>
+
+
+                    <button
+                        class="role-card active"
+                        type="button">
+
+                        <span class="role-icon">♙</span>
+
+                        <span class="role-copy">
+                            <strong>Technician</strong>
+                            <small>Assigned work orders</small>
+                        </span>
+
+                        <span class="radio-dot"></span>
+
+                    </button>
+
                 </div>
 
-                <div class="card yellow">
-                    <p>In Progress</p>
-                    <h2>1</h2>
-                </div>
 
-                <div class="card green">
-                    <p>Completed</p>
-                    <h2>2</h2>
-                </div>
-            </div>
+                <!-- LOGIN FORM -->
 
-            <div class="table-panel" id="tasks">
-                <h3>My Assigned Maintenance Tasks</h3>
+                <form class="login-card" id="technicianForm">
 
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Request ID</th>
-                                <th>Machine</th>
-                                <th>Problem</th>
-                                <th>Reported Date</th>
-                                <th>Status</th>
-                                <th>Update Status</th>
-                            </tr>
-                        </thead>
+                    <label for="email">
+                        Email address
+                    </label>
 
-                        <tbody>
-                            <tr>
-                                <td>MR-001</td>
-                                <td>CNC Machine 01</td>
-                                <td>Motor not working</td>
-                                <td>06 Oct 2026</td>
-                                <td><span class="status progress">In Progress</span></td>
-                                <td>
-                                    <select class="status-select">
-                                        <option>Pending</option>
-                                        <option selected>In Progress</option>
-                                        <option>Completed</option>
-                                    </select>
-                                </td>
-                            </tr>
+                    <div class="input-wrap">
 
-                            <tr>
-                                <td>MR-002</td>
-                                <td>Compressor 02</td>
-                                <td>High noise level</td>
-                                <td>07 Oct 2026</td>
-                                <td><span class="status assigned">Assigned</span></td>
-                                <td>
-                                    <select class="status-select">
-                                        <option selected>Assigned</option>
-                                        <option>In Progress</option>
-                                        <option>Completed</option>
-                                    </select>
-                                </td>
-                            </tr>
+                        <span class="field-icon">♙</span>
 
-                            <tr>
-                                <td>MR-004</td>
-                                <td>Lathe Machine 03</td>
-                                <td>Tool wear</td>
-                                <td>09 Oct 2026</td>
-                                <td><span class="status completed">Completed</span></td>
-                                <td>
-                                    <select class="status-select">
-                                        <option>Assigned</option>
-                                        <option>In Progress</option>
-                                        <option selected>Completed</option>
-                                    </select>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="technician@maintainiq.com"
+                            required>
 
-            <div class="panel" id="history">
-                <h3>Work Instructions</h3>
-                <p>1. Check your assigned maintenance requests.</p>
-                <p>2. Review the machine and problem description.</p>
-                <p>3. Update the task status after work progresses.</p>
-                <p>4. Record your maintenance work in the system.</p>
+                    </div>
+
+
+                    <div class="password-heading">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <a href="#" id="forgotPassword">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+
+                    <div class="input-wrap">
+
+                        <span class="field-icon">♙</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            minlength="6"
+                            required>
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            id="showPassword">
+
+                            SHOW
+
+                        </button>
+
+                    </div>
+
+
+                    <label class="remember">
+
+                        <input type="checkbox" id="rememberMe" checked>
+
+                        <span>
+                            Keep me signed in on this device
+                        </span>
+
+                    </label>
+
+
+                    <p class="form-message" id="message"></p>
+
+
+                    <button type="submit" class="submit-btn">
+
+                        <span>Sign in as Technician</span>
+
+                        <span class="arrow">›</span>
+
+                    </button>
+
+
+                    <div class="security-note">
+                        🔒 Protected with enterprise-grade security
+                    </div>
+
+                </form>
+
             </div>
 
         </section>
-    </main>
-</div>
 
-<script>
-    document.getElementById("today").textContent =
-        "📅 " + new Date().toLocaleDateString();
-</script>
+    </main>
+
+    <script src="technician.js"></script>
 
 </body>
+
 </html>

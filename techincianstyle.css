@@ -1,0 +1,524 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+.login-page {
+    display: grid;
+    grid-template-columns: 44.5% 55.5%;
+    min-height: 100vh;
+}
+
+/* LEFT PANEL */
+
+.brand-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 55px 9%;
+    overflow: hidden;
+    color: white;
+    background: #0d3027;
+}
+
+.brand-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 620px;
+    margin: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 75px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+    color: #153b2e;
+    background: #c3f34c;
+    font-size: 35px;
+}
+
+.brand h2 {
+    margin-bottom: 6px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.brand span {
+    color: #8eb5a9;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 34px;
+    padding: 10px 16px;
+    border: 1px solid #3b6544;
+    border-radius: 30px;
+    color: #c3f34c;
+    background: #1d4432;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.tag span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c3f34c;
+}
+
+.brand-panel h1 {
+    font-size: clamp(40px, 4vw, 58px);
+    line-height: 1.13;
+    letter-spacing: -2px;
+    font-weight: 800;
+}
+
+.brand-panel h1 em {
+    color: #c3f34c;
+    font-style: normal;
+}
+
+.brand-description {
+    margin: 38px 0 50px;
+    color: #b6d0c8;
+    font-size: 15px;
+    line-height: 2;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    max-width: 500px;
+}
+
+.stat-card {
+    flex: 1;
+    padding: 20px 18px;
+    border: 1px solid #315348;
+    border-radius: 14px;
+    background: #173c32;
+}
+
+.stat-card strong {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 23px;
+}
+
+.stat-card small {
+    color: #91b4a9;
+    font-size: 10px;
+    letter-spacing: 1.1px;
+}
+
+.brand-panel footer {
+    margin-top: 40px;
+    color: #71968b;
+    font-size: 11px;
+}
+
+/* LEFT DECORATION */
+
+.circle {
+    position: absolute;
+    border: 1px solid rgba(195, 243, 76, 0.09);
+    border-radius: 50%;
+}
+
+.circle-one {
+    width: 280px;
+    height: 280px;
+    top: 37%;
+    right: -65px;
+}
+
+.circle-two {
+    width: 500px;
+    height: 500px;
+    right: -190px;
+    bottom: -330px;
+    background: rgba(255,255,255,0.025);
+}
+
+
+/* RIGHT PANEL */
+
+.form-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 50px 7%;
+    overflow: hidden;
+    background: #f4f6f1;
+}
+
+.decor-circle {
+    position: absolute;
+    width: 530px;
+    height: 530px;
+    top: -205px;
+    right: -185px;
+    border-radius: 50%;
+    background: #e8eedc;
+}
+
+.login-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 585px;
+}
+
+/* WELCOME */
+
+.welcome {
+    margin-bottom: 35px;
+}
+
+.welcome > span {
+    color: #34786d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.welcome h2 {
+    margin: 22px 0 14px;
+    color: #102a25;
+    font-size: 35px;
+    font-weight: 800;
+}
+
+.welcome p {
+    color: #7b8d89;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ROLE SELECTION */
+
+.role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.role-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #dfe5df;
+    border-radius: 15px;
+    background: white;
+    color: #213b35;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.role-card:hover {
+    border-color: #438a75;
+}
+
+.role-card.active {
+    border: 1.5px solid #438a75;
+    background: #f0f6f1;
+}
+
+.role-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    color: #46796a;
+    background: #e5eee8;
+    font-size: 23px;
+}
+
+.role-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.role-copy strong {
+    font-size: 13px;
+}
+
+.role-copy small {
+    color: #879690;
+    font-size: 10px;
+}
+
+.radio-dot {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    border: 1px solid #c3d0c8;
+    border-radius: 50%;
+}
+
+.role-card.active .radio-dot {
+    border: 1px solid #28735d;
+    background: #28735d;
+    box-shadow: inset 0 0 0 3px #f0f6f1;
+}
+
+
+/* LOGIN CARD */
+
+.login-card {
+    padding: 38px 35px;
+    border: 1px solid #e0e6df;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 18px 45px rgba(30,55,43,0.07);
+}
+
+.login-card > label,
+.password-heading label {
+    display: block;
+    margin-bottom: 12px;
+    color: #263f39;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.input-wrap {
+    display: flex;
+    align-items: center;
+    height: 57px;
+    margin-bottom: 27px;
+    padding: 0 16px;
+    border: 1px solid #dce4de;
+    border-radius: 11px;
+    background: #fbfcfa;
+}
+
+.input-wrap:focus-within {
+    border-color: #438a75;
+}
+
+.field-icon {
+    margin-right: 15px;
+    color: #8a9c94;
+    font-size: 17px;
+}
+
+.input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    color: #344b44;
+    background: transparent;
+    font-size: 12px;
+}
+
+.password-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.password-heading a {
+    margin-bottom: 12px;
+    color: #287766;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.password-heading a:hover {
+    text-decoration: underline;
+}
+
+.show-password {
+    padding: 6px 0 6px 12px;
+    border: none;
+    color: #55776b;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: -2px 0 22px;
+    color: #71817b;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.remember input {
+    width: 15px;
+    height: 15px;
+    accent-color: #174337;
+}
+
+.form-message {
+    margin-bottom: 12px;
+    color: #287766;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 61px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    background: #153d32;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.submit-btn:hover {
+    background: #205646;
+    transform: translateY(-2px);
+}
+
+.arrow {
+    font-size: 23px;
+}
+
+.security-note {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 27px;
+    color: #9aa7a0;
+    font-size: 10px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+    .login-page {
+        grid-template-columns: 42% 58%;
+    }
+
+    .brand-panel {
+        padding: 40px 7%;
+    }
+
+    .brand-panel h1 {
+        font-size: 42px;
+    }
+
+    .form-panel {
+        padding: 35px 5%;
+    }
+
+    .login-card {
+        padding: 28px 24px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .login-page {
+        display: block;
+    }
+
+    .brand-panel {
+        display: none;
+    }
+
+    .form-panel {
+        min-height: 100vh;
+        padding: 40px 18px;
+    }
+
+    .welcome h2 {
+        font-size: 30px;
+    }
+
+    .role-options {
+        gap: 9px;
+    }
+
+    .role-card {
+        gap: 8px;
+        padding: 11px 8px;
+    }
+
+    .role-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    .role-copy strong {
+        font-size: 10px;
+    }
+
+    .role-copy small {
+        font-size: 8px;
+    }
+
+    .login-card {
+        padding: 26px 20px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .role-options {
+        grid-template-columns: 1fr;
+    }
+
+}
