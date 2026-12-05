@@ -1,13 +1,124 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMMS</title>
+    <title>MaintainIQ - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-    <script>
-        window.location.replace("login.html");
-    </script>
+
+<div class="sidebar">
+    <h2>⚙ MaintainIQ</h2>
+    <a class="active" href="index.html">Dashboard</a>
+    <a href="#machines">Machines</a>
+    <a href="#requests">Maintenance Requests</a>
+    <a href="#technicians">Technicians</a>
+    <a href="#workorders">Work Orders</a>
+    <a href="#history">Maintenance History</a>
+    <a href="#costs">Repair Costs</a>
+    <a href="login.html">Logout</a>
+</div>
+
+<div class="main-content">
+    <header>
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome to MaintainIQ Admin Panel</p>
+        </div>
+        <div class="profile">Administrator</div>
+    </header>
+
+    <section class="cards">
+        <div class="card">
+            <h3>Total Machines</h3>
+            <h2 id="totalMachines">120</h2>
+        </div>
+        <div class="card">
+            <h3>Operational</h3>
+            <h2 id="operational">95</h2>
+        </div>
+        <div class="card">
+            <h3>Under Maintenance</h3>
+            <h2 id="underMaintenance">15</h2>
+        </div>
+        <div class="card">
+            <h3>Open Work Orders</h3>
+            <h2 id="openOrders">10</h2>
+        </div>
+    </section>
+
+    <section class="content-box" id="machines">
+        <div class="section-heading">
+            <h2>Machine Overview</h2>
+            <button onclick="alert('Connect this button to your Add Machine form.')">+ Add Machine</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Machine ID</th>
+                    <th>Machine Name</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>MC001</td>
+                    <td>CNC Machine</td>
+                    <td>Production Unit A</td>
+                    <td><span class="status green">Operational</span></td>
+                </tr>
+                <tr>
+                    <td>MC002</td>
+                    <td>Hydraulic Press</td>
+                    <td>Production Unit B</td>
+                    <td><span class="status orange">Maintenance</span></td>
+                </tr>
+                <tr>
+                    <td>MC003</td>
+                    <td>Drilling Machine</td>
+                    <td>Production Unit C</td>
+                    <td><span class="status red">Out of Service</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="content-box" id="workorders">
+        <h2>Recent Maintenance Requests</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Machine</th>
+                    <th>Issue</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>REQ001</td>
+                    <td>CNC Machine</td>
+                    <td>Motor issue</td>
+                    <td>High</td>
+                    <td>Pending</td>
+                </tr>
+                <tr>
+                    <td>REQ002</td>
+                    <td>Hydraulic Press</td>
+                    <td>Oil leakage</td>
+                    <td>Medium</td>
+                    <td>Assigned</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
 </body>
 </html>
