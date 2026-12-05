@@ -75,9 +75,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         e.preventDefault();
 
-        const email = document.getElementById("email").value.trim();
+       
+        const email = document.getElementById("email").value;
         const password = passwordInput.value;
         const role = roleInput.value;
+        const message = document.getElementById("message");
+
 
         message.textContent = "Signing in...";
         message.style.color = "#397968";
