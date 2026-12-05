@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MaintainIQ - Login</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="login.css">
 </head>
 <body>
 
@@ -23,7 +23,8 @@
         </div>
 
         <div class="maintenance-tag">
-            <span></span> INTELLIGENT MAINTENANCE
+            <span></span>
+            INTELLIGENT MAINTENANCE
         </div>
 
         <div class="hero-text">
@@ -80,7 +81,9 @@
             <!-- ROLE SELECTION -->
             <div class="role-selection">
 
-                <div class="role-card selected" data-role="admin">
+                <button type="button"
+                        class="role-card selected"
+                        data-role="admin">
 
                     <div class="role-icon">⚙</div>
 
@@ -91,10 +94,12 @@
 
                     <div class="radio-circle"></div>
 
-                </div>
+                </button>
 
 
-                <div class="role-card" data-role="technician">
+                <button type="button"
+                        class="role-card"
+                        data-role="technician">
 
                     <div class="role-icon">♙</div>
 
@@ -105,7 +110,7 @@
 
                     <div class="radio-circle"></div>
 
-                </div>
+                </button>
 
             </div>
 
@@ -129,8 +134,7 @@
                                 id="email"
                                 placeholder="Enter your email"
                                 value="admin@maintainiq.com"
-                                required
-                            >
+                                required>
                         </div>
 
                     </div>
@@ -140,22 +144,27 @@
 
                         <div class="password-heading">
                             <label for="password">Password</label>
-                            <a href="#" id="forgotPassword">Forgot password?</a>
+                            <a href="#" id="forgotPassword">
+                                Forgot password?
+                            </a>
                         </div>
 
                         <div class="input-box">
+
                             <span class="input-icon">♙</span>
 
                             <input
                                 type="password"
                                 id="password"
                                 placeholder="Enter your password"
-                                required
-                            >
+                                required>
 
-                            <button type="button" class="show-password" id="showPassword">
+                            <button type="button"
+                                    class="show-password"
+                                    id="showPassword">
                                 SHOW
                             </button>
+
                         </div>
 
                     </div>
@@ -163,13 +172,15 @@
 
                     <div class="remember">
                         <input type="checkbox" id="remember" checked>
-                        <label for="remember">Keep me signed in on this device</label>
+                        <label for="remember">
+                            Keep me signed in on this device
+                        </label>
                     </div>
 
 
                     <button type="submit" class="login-button" id="loginButton">
                         <span id="buttonText">Sign in as Administrator</span>
-                        <span>›</span>
+                        <span class="arrow">›</span>
                     </button>
 
                     <p id="message"></p>

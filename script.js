@@ -1,104 +1,116 @@
 
-const roleCards = document.querySelectorAll(".role-card");
+document.addEventListener("DOMContentLoaded", function () {
 
-const selectedRole = document.getElementById("selectedRole");
-const buttonText = document.getElementById("buttonText");
+    const roleCards = document.querySelectorAll(".role-card");
+    const roleInput = document.getElementById("role");
+    const buttonText = document.getElementById("buttonText");
 
-const passwordInput = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
+    // ROLE SELECTION
+    function selectRole(card) {
 
-const loginForm = document.getElementById("loginForm");
-const formMessage = document.getElementById("formMessage");
-
-
-// ADMINISTRATOR / TECHNICIAN SELECTION
-
-roleCards.forEach((card) => {
-
-    card.addEventListener("click", () => {
-
-        roleCards.forEach((item) => {
-            item.classList.remove("active");
+        roleCards.forEach(function (item) {
+            item.classList.remove("selected");
         });
 
-        card.classList.add("active");
+        card.classList.add("selected");
 
-        selectedRole.value = card.dataset.role;
+        const selectedRole = card.getAttribute("data-role");
 
-        buttonText.textContent =
-            "Sign in as " + card.dataset.role;
+        // Update hidden role value
+        roleInput.value = selectedRole;
 
-        formMessage.textContent = "";
+        // Update login button text
+        if (selectedRole === "admin") {
+            buttonText.textContent = "Sign in as Administrator";
+        } else {
+            buttonText.textContent = "Sign in as Technician";
+        }
+
+        console.log("Selected Role:", selectedRole);
+    }
+
+    // Click event
+    roleCards.forEach(function (card) {
+
+        card.addEventListener("click", function () {
+            selectRole(card);
+        });
+
+        // Keyboard support
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectRole(card);
+            }
+        });
 
     });
 
-});
+
+    // SHOW / HIDE PASSWORD
+    const passwordInput = document.getElementById("password");
+    const showPassword = document.getElementById("showPassword");
+
+    showPassword.addEventListener("click", function () {
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            showPassword.textContent = "HIDE";
+        } else {
+            passwordInput.type = "password";
+            showPassword.textContent = "SHOW";
+        }
+
+    });
 
 
-// SHOW / HIDE PASSWORD
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
 
-togglePassword.addEventListener("click", () => {
+        e.preventDefault();
 
-    if (passwordInput.type === "password") {
+        const email = document.getElementById("email").value;
+        const password = passwordInput.value;
+        const role = roleInput.value;
+        const message = document.getElementById("message");
 
-        passwordInput.type = "text";
-        togglePassword.textContent = "HIDE";
+        message.textContent = "Signing in...";
 
-    } else {
+        try {
 
-        passwordInput.type = "password";
-        togglePassword.textContent = "SHOW";
+            const response = await fetch("backend/login.php", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password,
+                    role: role
+                })
+            });
 
-    }
+            const data = await response.json();
 
-});
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                message.textContent =
+                    data.message || "Invalid email or password.";
+            }
+
+        } catch (error) {
+            message.textContent = "Unable to connect to server.";
+            console.error(error);
+        }
+
+    });
 
 
-// FORGOT PASSWORD
-
-document.getElementById("forgotLink")
-.addEventListener("click", (event) => {
-
-    event.preventDefault();
-
-    formMessage.textContent =
-        "Please contact your system administrator to reset your password.";
-
-});
-
-
-// LOGIN FORM
-
-loginForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-
-    const password = passwordInput.value;
-
-    const role = selectedRole.value;
-
-    if (!email || !password) {
-
-        formMessage.textContent =
-            "Please enter email and password.";
-
-        return;
-
-    }
-
-    if (password.length < 6) {
-
-        formMessage.textContent =
-            "Password must contain at least 6 characters.";
-
-        return;
-
-    }
-
-    formMessage.textContent =
-        "Form validated for " + role +
-        ". Backend authentication is not connected yet.";
+    // FORGOT PASSWORD
+    document.getElementById("forgotPassword").addEventListener("click", function (e) {
+        e.preventDefault();
+        alert("Please contact your administrator to reset your password.");
+    });
 
 });
