@@ -4,116 +4,623 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMMS - Admin Dashboard</title>
+    <title>MaintainIQ - Dashboard</title>
     <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
-<div class="layout">
-    <aside class="sidebar">
-        <h2>🏭 IMMS</h2>
-        <a class="active" href="dashboard.html">🏠 Dashboard</a>
-        <a href="#machines">⚙️ Machines</a>
-        <a href="#requests">📋 Maintenance Requests</a>
-        <a href="technician.html">👥 Technicians</a>
-        <a href="#history">🗂️ Maintenance History</a>
-        <a href="#reports">📊 Reports</a>
-        <a class="logout" href="login.html">🚪 Logout</a>
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="#">
+            <span class="brand-mark">⌁</span>
+            <span>
+                <strong>MaintainIQ</strong>
+                <small>PLANT OPERATIONS</small>
+            </span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="main-nav">
+            <a class="nav-link active" href="#dashboard">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a class="nav-link" href="#machines">
+                <span class="nav-icon">♧</span> Machines
+            </a>
+
+            <a class="nav-link" href="#work-orders">
+                <span class="nav-icon">⚒</span> Work Orders
+                <span class="nav-count">16</span>
+            </a>
+
+            <a class="nav-link" href="#technicians">
+                <span class="nav-icon">♙</span> Technicians
+            </a>
+
+            <a class="nav-link" href="#history">
+                <span class="nav-icon">◷</span> Maintenance History
+            </a>
+
+            <a class="nav-link" href="#reports">
+                <span class="nav-icon">$</span> Costs & Reports
+            </a>
+        </nav>
+
+        <!-- SYSTEM STATUS -->
+        <div class="system-status">
+            <div class="status-heading">
+                System status
+                <span class="status-light"></span>
+            </div>
+
+            <p>All services operational</p>
+            <small>Last sync: just now</small>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <a class="nav-link" href="#settings">
+                <span class="nav-icon">⚙</span> Settings
+            </a>
+
+            <a class="nav-link" href="login.html">
+                <span class="nav-icon">⇥</span> Sign out
+            </a>
+        </nav>
+
     </aside>
 
-    <main class="main">
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area" id="dashboard">
+
+        <!-- TOP HEADER -->
         <header class="topbar">
-            <h2>⚙ Industrial Maintenance Management System</h2>
-            <span>🔔 &nbsp; 👤 Admin</span>
+
+            <button class="menu-toggle" id="menuToggle">
+                ☰
+            </button>
+
+            <div class="page-heading">
+                <h1>Dashboard</h1>
+                <p>Thursday, June 20 · Central Manufacturing Plant</p>
+            </div>
+
+            <div class="top-actions">
+
+                <label class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="globalSearch"
+                        placeholder="Search machines, work orders..."
+                    >
+                </label>
+
+                <button class="notification-btn">
+                    ♧
+                    <i></i>
+                </button>
+
+                <button class="profile" id="profileButton">
+                    <span class="avatar">AR</span>
+
+                    <span class="profile-copy">
+                        <strong>Alex Rivera</strong>
+                        <small>Maintenance Manager</small>
+                    </span>
+
+                    <span class="profile-arrow">›</span>
+                </button>
+
+            </div>
         </header>
 
+
+        <!-- DASHBOARD BODY -->
         <section class="content">
-            <div class="welcome">
+
+            <!-- WELCOME SECTION -->
+            <div class="welcome-row">
+
                 <div>
-                    <h1>Welcome, Admin</h1>
-                    <p>Here is an overview of your machines and maintenance activities.</p>
+                    <div class="eyebrow">OPERATIONS OVERVIEW</div>
+
+                    <h2>Good morning, Alex</h2>
+
+                    <p>
+                        Here's what's happening across your facility today.
+                    </p>
                 </div>
-                <span id="today"></span>
+
+                <button class="primary-btn" id="newRequestBtn">
+                    <span>＋</span>
+                    New maintenance request
+                </button>
+
             </div>
 
-            <div class="cards">
-                <div class="card blue">
-                    <p>Total Machines</p>
-                    <h2>5</h2>
-                    <small>Registered machines</small>
-                </div>
-                <div class="card red">
-                    <p>Total Requests</p>
-                    <h2>8</h2>
-                    <small>Maintenance requests</small>
-                </div>
-                <div class="card yellow">
-                    <p>In Progress</p>
-                    <h2>3</h2>
-                    <small>Requests in progress</small>
-                </div>
-                <div class="card green">
-                    <p>Completed</p>
-                    <h2>3</h2>
-                    <small>Requests completed</small>
-                </div>
-            </div>
 
-            <div class="panels">
-                <div class="panel">
-                    <h3>Maintenance Requests by Status</h3>
-                    <div class="donut"></div>
-                    <div class="legend">
-                        <p>🔴 Pending: 1</p>
-                        <p>🟠 Assigned: 1</p>
-                        <p>🔵 In Progress: 3</p>
-                        <p>🟢 Completed: 3</p>
+            <!-- SUMMARY CARDS -->
+            <section class="metrics">
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon green">♧</span>
+                        <span class="trend">+2.4%</span>
                     </div>
-                </div>
 
-                <div class="panel">
-                    <h3>Machines by Location</h3>
-                    <div class="bars">
-                        <div><span style="height: 100%"></span><p>Plant A</p><b>2</b></div>
-                        <div><span style="height: 50%"></span><p>Plant B</p><b>1</b></div>
-                        <div><span style="height: 50%"></span><p>Plant C</p><b>1</b></div>
-                        <div><span style="height: 50%"></span><p>Warehouse</p><b>1</b></div>
+                    <p>Total machines</p>
+                    <strong>124</strong>
+                    <small>96.8% availability</small>
+                </article>
+
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon orange">⚒</span>
+                        <span class="trend urgent">5 urgent</span>
                     </div>
-                </div>
-            </div>
 
-            <div class="table-panel" id="requests">
-                <h3>Recent Maintenance Requests</h3>
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Request ID</th>
-                                <th>Machine Name</th>
-                                <th>Problem</th>
-                                <th>Technician</th>
-                                <th>Status</th>
-                                <th>Reported Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>MR-001</td><td>CNC Machine 01</td><td>Motor not working</td><td>Amit Sharma</td><td>In Progress</td><td>06 Oct 2026</td></tr>
-                            <tr><td>MR-002</td><td>Compressor 02</td><td>High noise level</td><td>Rohit Patil</td><td>Assigned</td><td>07 Oct 2026</td></tr>
-                            <tr><td>MR-003</td><td>Generator 01</td><td>Overheating</td><td>Sneha More</td><td>Pending</td><td>08 Oct 2026</td></tr>
-                            <tr><td>MR-004</td><td>Lathe Machine 03</td><td>Tool wear</td><td>Amit Sharma</td><td>Completed</td><td>09 Oct 2026</td></tr>
-                            <tr><td>MR-005</td><td>Boiler 01</td><td>Pressure drop</td><td>Rohit Patil</td><td>Completed</td><td>10 Oct 2026</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                    <p>Open work orders</p>
+                    <strong>16</strong>
+                    <small>5 require attention</small>
+                </article>
+
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon blue">▦</span>
+                        <span class="trend">On track</span>
+                    </div>
+
+                    <p>Due this week</p>
+                    <strong>9</strong>
+                    <small>3 due today</small>
+                </article>
+
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-icon purple">$</span>
+                        <span class="trend">-8.2%</span>
+                    </div>
+
+                    <p>Maintenance cost</p>
+                    <strong>$18.4k</strong>
+                    <small>This month</small>
+                </article>
+
+            </section>
+
+
+            <!-- WORK ORDERS AND MACHINE HEALTH -->
+            <section class="dashboard-grid">
+
+                <!-- WORK ORDERS -->
+                <article class="panel work-panel" id="work-orders">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Active work orders</h3>
+                            <p>Current maintenance requests requiring action</p>
+                        </div>
+
+                        <a href="#work-orders" class="view-all">
+                            View all <span>›</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="table-wrap">
+
+                        <table id="workTable">
+
+                            <thead>
+                                <tr>
+                                    <th>WORK ORDER</th>
+                                    <th>TECHNICIAN</th>
+                                    <th>PRIORITY</th>
+                                    <th>STATUS</th>
+                                    <th>DUE</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td>
+                                        <strong>Hydraulic Press HP-07</strong>
+                                        <small>WO-2048 · Abnormal pressure drop</small>
+                                    </td>
+
+                                    <td>
+                                        <span class="person">
+                                            <i>MC</i> Michael Chen
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill high">● High</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill progress">In Progress</span>
+                                    </td>
+
+                                    <td>
+                                        <strong>Today</strong>
+                                        <small>4:00 PM</small>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <strong>CNC Mill CM-12</strong>
+                                        <small>WO-2047 · Spindle vibration detected</small>
+                                    </td>
+
+                                    <td>
+                                        <span class="person">
+                                            <i>SK</i> Sarah Khan
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill critical">● Critical</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill assigned">Assigned</span>
+                                    </td>
+
+                                    <td>
+                                        <strong>Today</strong>
+                                        <small>2:30 PM</small>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <strong>Conveyor Belt CB-03</strong>
+                                        <small>WO-2046 · Belt alignment issue</small>
+                                    </td>
+
+                                    <td>
+                                        <span class="person">
+                                            <i>JP</i> James Patel
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill medium">● Medium</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill progress">In Progress</span>
+                                    </td>
+
+                                    <td>
+                                        <strong>Tomorrow</strong>
+                                        <small>10:00 AM</small>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+                                    <td>
+                                        <strong>Air Compressor AC-02</strong>
+                                        <small>WO-2045 · Scheduled filter service</small>
+                                    </td>
+
+                                    <td>
+                                        <span class="person">
+                                            <i>MC</i> Michael Chen
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill low">● Low</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="pill assigned">Assigned</span>
+                                    </td>
+
+                                    <td>
+                                        <strong>Jun 22</strong>
+                                        <small>11:30 AM</small>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+                </article>
+
+
+                <!-- MACHINE HEALTH -->
+                <article class="panel health-panel" id="machines">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Machine health</h3>
+                            <p>Live fleet availability</p>
+                        </div>
+
+                        <button class="square-btn" id="healthDetails">
+                            ›
+                        </button>
+
+                    </div>
+
+
+                    <div class="health-content">
+
+                        <div class="donut-wrap">
+
+                            <div class="donut">
+
+                                <div class="donut-center">
+                                    <strong>96.8%</strong>
+                                    <small>AVAILABILITY</small>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="health-legend">
+
+                            <div class="legend-item">
+                                <span class="legend-label">
+                                    <i class="dot operational"></i>
+                                    Operational
+                                </span>
+                                <strong>108</strong>
+                            </div>
+
+                            <div class="bar">
+                                <span class="bar-operational"></span>
+                            </div>
+
+
+                            <div class="legend-item">
+                                <span class="legend-label">
+                                    <i class="dot maintenance"></i>
+                                    Under maintenance
+                                </span>
+                                <strong>12</strong>
+                            </div>
+
+                            <div class="bar">
+                                <span class="bar-maintenance"></span>
+                            </div>
+
+
+                            <div class="legend-item">
+                                <span class="legend-label">
+                                    <i class="dot offline"></i>
+                                    Out of service
+                                </span>
+                                <strong>4</strong>
+                            </div>
+
+                            <div class="bar">
+                                <span class="bar-offline"></span>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- LOWER DASHBOARD -->
+            <section class="lower-grid">
+
+                <!-- UPCOMING MAINTENANCE -->
+                <article class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Upcoming maintenance</h3>
+                            <p>Planned service activities</p>
+                        </div>
+
+                        <a class="view-all" href="#history">
+                            View schedule ›
+                        </a>
+                    </div>
+
+
+                    <div class="schedule-list">
+
+                        <div class="schedule-item">
+
+                            <span class="date-box">
+                                <strong>21</strong>
+                                <small>JUN</small>
+                            </span>
+
+                            <span>
+                                <strong>Preventive service · Lathe LT-04</strong>
+                                <small>Tomorrow · 9:00 AM</small>
+                            </span>
+
+                            <span class="pill assigned">Scheduled</span>
+
+                        </div>
+
+
+                        <div class="schedule-item">
+
+                            <span class="date-box">
+                                <strong>22</strong>
+                                <small>JUN</small>
+                            </span>
+
+                            <span>
+                                <strong>Motor inspection · Pump PM-08</strong>
+                                <small>Saturday · 11:30 AM</small>
+                            </span>
+
+                            <span class="pill assigned">Scheduled</span>
+
+                        </div>
+
+                    </div>
+                </article>
+
+
+                <!-- TECHNICIAN ACTIVITY -->
+                <article class="panel" id="technicians">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Technician activity</h3>
+                            <p>Team workload overview</p>
+                        </div>
+
+                        <a class="view-all" href="#technicians">
+                            View team ›
+                        </a>
+
+                    </div>
+
+
+                    <div class="team-list">
+
+                        <div class="team-item">
+                            <span class="team-avatar">MC</span>
+
+                            <span>
+                                <strong>Michael Chen</strong>
+                                <small>4 active work orders</small>
+                            </span>
+
+                            <span class="team-state">Active</span>
+                        </div>
+
+
+                        <div class="team-item">
+                            <span class="team-avatar">SK</span>
+
+                            <span>
+                                <strong>Sarah Khan</strong>
+                                <small>3 active work orders</small>
+                            </span>
+
+                            <span class="team-state">Active</span>
+                        </div>
+
+
+                        <div class="team-item">
+                            <span class="team-avatar">JP</span>
+
+                            <span>
+                                <strong>James Patel</strong>
+                                <small>2 active work orders</small>
+                            </span>
+
+                            <span class="team-state">Active</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <footer class="content-footer">
+                MaintainIQ · Industrial Asset Management
+                <span>System status: All services operational</span>
+            </footer>
+
         </section>
+
     </main>
+
 </div>
 
-<script>
-    document.getElementById("today").textContent =
-        "📅 " + new Date().toLocaleDateString();
-</script>
+
+<!-- NEW MAINTENANCE REQUEST POPUP -->
+<div class="modal-backdrop" id="requestModal" aria-hidden="true">
+
+    <section class="modal">
+
+        <button class="modal-close" id="closeModal">×</button>
+
+        <div class="eyebrow">WORKSPACE</div>
+
+        <h2>New maintenance request</h2>
+
+        <p class="modal-intro">
+            Enter the basic details to create a maintenance request.
+        </p>
+
+        <form id="requestForm">
+
+            <label>
+                Machine name
+                <input
+                    id="machineName"
+                    type="text"
+                    placeholder="e.g. Hydraulic Press HP-07"
+                    required
+                >
+            </label>
+
+            <label>
+                Issue description
+                <textarea
+                    id="issueDescription"
+                    rows="3"
+                    placeholder="Describe the issue..."
+                    required
+                ></textarea>
+            </label>
+
+            <label>
+                Priority
+                <select id="requestPriority">
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                    <option>Critical</option>
+                </select>
+            </label>
+
+            <button class="primary-btn modal-submit" type="submit">
+                Create request
+            </button>
+
+            <p class="modal-message" id="modalMessage"></p>
+
+        </form>
+
+    </section>
+
+</div>
+
+
+<script src="dashboard.js"></script>
 
 </body>
 </html>
