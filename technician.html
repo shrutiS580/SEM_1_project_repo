@@ -2,95 +2,1223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaintainIQ - Technician</title>
-    <link rel="stylesheet" href="technicianstyle.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaintainIQ - Technician Dashboard</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f4f8f4;
+    color: #243d2e;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    width: 255px;
+    height: 100vh;
+    background: #10382d;
+    padding: 28px 18px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 40px;
+}
+
+.logo-icon {
+    width: 44px;
+    height: 44px;
+    background: #c4f34b;
+    color: #10382d;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.logo h2 { font-size: 19px; }
+
+.logo p {
+    color: #a8c7b5;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-top: 5px;
+}
+
+.menu-title {
+    color: #86a99a;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 12px;
+    letter-spacing: 1.5px;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    margin-bottom: 5px;
+    text-decoration: none;
+    color: #c4d7cc;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #245c44;
+    color: #c4f34b;
+}
+
+.menu a i { width: 20px; }
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px;
+    background: #194638;
+    border-radius: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.sidebar-bottom i {
+    color: #c4f34b;
+    font-size: 20px;
+}
+
+.sidebar-bottom h4 { font-size: 12px; }
+
+.sidebar-bottom p {
+    color: #a8c7b5;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 255px;
+    padding: 28px 35px;
+}
+
+/* TOPBAR */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.topbar h2 { font-size: 23px; }
+
+.topbar p {
+    color: #849489;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    background: #dff1e3;
+    color: #267345;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+.profile h4 { font-size: 12px; }
+
+.profile small {
+    color: #849489;
+    font-size: 10px;
+}
+
+/* BELL NOTIFICATION */
+
+.notification-wrapper {
+    position: relative;
+}
+
+.notification-btn {
+    position: relative;
+    border: none;
+    background: white;
+    color: #245c44;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 11px;
+    border-radius: 10px;
+}
+
+.notification-btn:hover {
+    background: #e7f4e9;
+}
+
+.notification-count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    background: #e74c3c;
+    color: white;
+    font-size: 9px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.notification-dropdown {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 320px;
+    max-width: calc(100vw - 85px);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.13);
+    z-index: 200;
+    border: 1px solid #e5eee6;
+    overflow: hidden;
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+.notification-header {
+    padding: 17px;
+    border-bottom: 1px solid #edf1ed;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h3 { font-size: 14px; }
+
+.notification-header button {
+    border: none;
+    background: none;
+    color: #319252;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.notification-item {
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.notification-item:hover { background: #f4faf5; }
+
+.notification-item h4 {
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.notification-item p {
+    font-size: 10px;
+    color: #89978d;
+    line-height: 1.5;
+}
+
+.notification-item small {
+    font-size: 9px;
+    color: #319252;
+    display: block;
+    margin-top: 5px;
+}
+
+.notification-empty {
+    padding: 25px;
+    text-align: center;
+    color: #89978d;
+    font-size: 12px;
+}
+
+.notification-empty i {
+    font-size: 25px;
+    color: #319252;
+    margin-bottom: 10px;
+}
+
+/* WELCOME */
+
+.welcome {
+    background: linear-gradient(110deg, #dff2e3, #eff8ed);
+    padding: 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.welcome-tag {
+    color: #319252;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.welcome h1 {
+    font-size: 25px;
+    color: #174c32;
+    margin: 15px 0 10px;
+}
+
+.welcome p {
+    color: #698472;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.welcome button {
+    background: #174b38;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin-top: 18px;
+    cursor: pointer;
+}
+
+.welcome button:hover { background: #26734a; }
+
+.welcome-icon {
+    font-size: 75px;
+    color: #6eaa7c;
+    margin-right: 30px;
+}
+
+/* STATISTICS */
+
+.section-title {
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    padding: 21px;
+    border: 1px solid #e8eee8;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.025);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-top p {
+    color: #829086;
+    font-size: 11px;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+}
+
+.green { background: #e4f5e8; color: #319252; }
+.orange { background: #fff2df; color: #d89a35; }
+.blue { background: #e8f0fc; color: #4f85c5; }
+.purple { background: #f0eafd; color: #8968c4; }
+
+.card h2 {
+    font-size: 27px;
+    margin-top: 17px;
+}
+
+.card small {
+    color: #9aa69d;
+    font-size: 10px;
+}
+
+/* CONTENT */
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8eee8;
+    border-radius: 13px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.panel-heading h3 { font-size: 15px; }
+
+.panel-heading p {
+    color: #94a096;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+/* TASKS */
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.task:last-child { border: none; }
+
+.task-icon {
+    min-width: 40px;
+    height: 40px;
+    background: #e6f4e9;
+    color: #319252;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+}
+
+.task-info { flex: 1; }
+
+.task-info h4 {
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.task-info p {
+    color: #8a998e;
+    font-size: 10px;
+}
+
+.badge {
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pending { background: #fff2dd; color: #c28b2c; }
+.progress { background: #e8f0fc; color: #4e83c4; }
+.completed { background: #e3f5e8; color: #319252; }
+
+/* RECENT NOTIFICATIONS */
+
+.notice {
+    display: flex;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.notice:last-child { border: none; }
+
+.notice-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+}
+
+.notice h4 {
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.notice p {
+    font-size: 10px;
+    color: #89978d;
+    line-height: 1.5;
+}
+
+/* TABLE */
+
+.table-panel {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8eee8;
+    border-radius: 13px;
+    margin-bottom: 25px;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+thead { background: #f4f8f4; }
+
+th {
+    text-align: left;
+    padding: 15px 12px;
+    color: #7d9081;
+    font-size: 11px;
+}
+
+td {
+    padding: 16px 12px;
+    font-size: 11px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+tbody tr:hover { background: #f7fbf7; }
+
+select {
+    padding: 7px;
+    border: 1px solid #dce8de;
+    border-radius: 6px;
+    background: white;
+    font-size: 10px;
+}
+
+.update-btn {
+    background: #319252;
+    color: white;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.update-btn:hover { background: #216d3c; }
+
+/* FOOTER */
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    color: #99a59b;
+    font-size: 10px;
+    padding: 10px 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 7px;
+    }
+
+    .logo h2,
+    .logo p,
+    .menu-title,
+    .menu a span,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .logo {
+        justify-content: center;
+        padding: 5px 0 30px;
+    }
+
+    .menu a {
+        justify-content: center;
+        padding: 14px 5px;
+    }
+
+    .main {
+        margin-left: 65px;
+        padding: 20px 13px;
+    }
+
+    .topbar h2 { font-size: 17px; }
+
+    .profile > div:last-child { display: none; }
+
+    .topbar-right { gap: 8px; }
+
+    .welcome h1 { font-size: 19px; }
+
+    .welcome-icon { display: none; }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .card { padding: 13px; }
+
+    .footer {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<div class="sidebar">
-    <h2>⚙ MaintainIQ</h2>
-    <a class="active" href="technician.html">My Dashboard</a>
-    <a href="#assigned">Assigned Work</a>
-    <a href="#completed">Completed Work</a>
-    <a href="login.html">Logout</a>
-</div>
+<!-- SIDEBAR -->
 
-<div class="main-content">
-    <header>
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">
+            <i class="fa-solid fa-industry"></i>
+        </div>
+
         <div>
-            <h1>Technician Dashboard</h1>
+            <h2>MaintainIQ</h2>
+            <p>PLANT OPERATIONS</p>
+        </div>
+    </div>
+
+    <div class="menu-title">WORKSPACE</div>
+
+    <nav class="menu">
+
+        <a href="#dashboard" class="active">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>My Dashboard</span>
+        </a>
+
+        <a href="#work-orders">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Assigned Work</span>
+        </a>
+
+        <a href="#machines">
+            <i class="fa-solid fa-gears"></i>
+            <span>My Machines</span>
+        </a>
+
+        <a href="#notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+
+        <a href="#history">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Completed Work</span>
+        </a>
+
+    </nav>
+
+    <div class="menu-title">ACCOUNT</div>
+
+    <nav class="menu">
+
+        <a href="#profile">
+            <i class="fa-solid fa-user"></i>
+            <span>My Profile</span>
+        </a>
+
+        <a href="login.html">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+            <h4>MaintainIQ</h4>
+            <p>Technician Portal</p>
+        </div>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main" id="dashboard">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+            <h2>Technician Dashboard</h2>
             <p>Manage your assigned maintenance work</p>
         </div>
-        <div class="profile">Technician</div>
+
+        <div class="topbar-right">
+
+            <!-- BELL NOTIFICATION -->
+
+            <div class="notification-wrapper">
+
+                <button class="notification-btn"
+                onclick="toggleNotifications(event)"
+                aria-label="Notifications">
+
+                    <i class="fa-solid fa-bell"></i>
+
+                    <span class="notification-count"
+                    id="bellCount">2</span>
+
+                </button>
+
+                <div class="notification-dropdown"
+                id="notificationDropdown">
+
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+
+                        <button onclick="markAllRead()">
+                            Mark all as read
+                        </button>
+                    </div>
+
+                    <div id="notificationList">
+
+                        <div class="notification-item">
+                            <div class="notice-icon orange">
+                                <i class="fa-solid fa-wrench"></i>
+                            </div>
+
+                            <div>
+                                <h4>New Work Assigned</h4>
+                                <p>CNC Machine motor inspection assigned.</p>
+                                <small>Just now</small>
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notice-icon green">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+
+                            <div>
+                                <h4>Maintenance Reminder</h4>
+                                <p>Hydraulic Press maintenance is due.</p>
+                                <small>Today</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PROFILE -->
+
+            <div class="profile">
+
+                <div class="avatar">T</div>
+
+                <div>
+                    <h4>Technician</h4>
+                    <small>Maintenance Staff</small>
+                </div>
+
+            </div>
+
+        </div>
+
     </header>
 
+
+    <!-- WELCOME SECTION -->
+
+    <section class="welcome">
+
+        <div>
+
+            <span class="welcome-tag">
+                TECHNICIAN WORKSPACE
+            </span>
+
+            <h1>Welcome Back, Technician!</h1>
+
+            <p>
+                Monitor your assigned machines, complete maintenance
+                tasks and keep industrial operations running smoothly.
+            </p>
+
+            <button onclick="document.getElementById('work-orders').scrollIntoView({behavior:'smooth'})">
+                View My Work Orders
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </div>
+
+        <div class="welcome-icon">
+            <i class="fa-solid fa-user-gear"></i>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <h3 class="section-title">Work Overview</h3>
+
     <section class="cards">
+
         <div class="card">
-            <h3>Assigned Tasks</h3>
-            <h2 id="assignedCount">5</h2>
+            <div class="card-top">
+                <p>Assigned Tasks</p>
+                <div class="card-icon green">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+            </div>
+            <h2 id="totalTasks">2</h2>
+            <small>Total work orders</small>
         </div>
+
         <div class="card">
-            <h3>In Progress</h3>
-            <h2 id="progressCount">2</h2>
+            <div class="card-top">
+                <p>In Progress</p>
+                <div class="card-icon orange">
+                    <i class="fa-solid fa-spinner"></i>
+                </div>
+            </div>
+            <h2 id="progressTasks">1</h2>
+            <small>Currently working</small>
         </div>
+
         <div class="card">
-            <h3>Completed</h3>
-            <h2 id="completedCount">8</h2>
+            <div class="card-top">
+                <p>Completed</p>
+                <div class="card-icon blue">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <h2 id="completedTasks">0</h2>
+            <small>Completed work orders</small>
         </div>
+
+        <div class="card">
+            <div class="card-top">
+                <p>Assigned Machines</p>
+                <div class="card-icon purple">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+            </div>
+            <h2>2</h2>
+            <small>Machines allocated</small>
+        </div>
+
     </section>
 
-    <section class="content-box" id="assigned">
-        <h2>My Assigned Work Orders</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Work Order</th>
-                    <th>Machine</th>
-                    <th>Problem</th>
-                    <th>Due Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+    <!-- TASKS AND NOTIFICATIONS -->
 
-            <tbody id="workTable">
-                <tr>
-                    <td>WO001</td>
-                    <td>CNC Machine</td>
-                    <td>Motor issue</td>
-                    <td>10-12-2026</td>
-                    <td>
-                        <select class="task-status">
-                            <option>Assigned</option>
-                            <option>In Progress</option>
-                            <option>Completed</option>
-                        </select>
-                    </td>
-                    <td><button onclick="updateTask(this)">Update</button></td>
-                </tr>
+    <section class="content-grid">
 
-                <tr>
-                    <td>WO002</td>
-                    <td>Hydraulic Press</td>
-                    <td>Oil leakage</td>
-                    <td>12-12-2026</td>
-                    <td>
-                        <select class="task-status">
-                            <option>Assigned</option>
-                            <option>In Progress</option>
-                            <option>Completed</option>
-                        </select>
-                    </td>
-                    <td><button onclick="updateTask(this)">Update</button></td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="panel" id="work-orders">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Work Orders</h3>
+                    <p>Recently assigned maintenance tasks</p>
+                </div>
+            </div>
+
+            <div class="task">
+
+                <div class="task-icon">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+
+                <div class="task-info">
+                    <h4>CNC Machine Inspection</h4>
+                    <p>Machine ID: CNC001</p>
+                </div>
+
+                <span class="badge pending">Pending</span>
+
+            </div>
+
+            <div class="task">
+
+                <div class="task-icon">
+                    <i class="fa-solid fa-industry"></i>
+                </div>
+
+                <div class="task-info">
+                    <h4>Hydraulic Press Repair</h4>
+                    <p>Machine ID: HYD002</p>
+                </div>
+
+                <span class="badge progress">In Progress</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT NOTIFICATIONS -->
+
+        <div class="panel" id="notifications">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Recent Notifications</h3>
+                    <p>Important updates</p>
+                </div>
+
+                <i class="fa-regular fa-bell"
+                style="color:#319252"></i>
+            </div>
+
+            <div class="notice">
+
+                <div class="notice-icon orange">
+                    <i class="fa-solid fa-wrench"></i>
+                </div>
+
+                <div>
+                    <h4>New Work Assigned</h4>
+                    <p>CNC machine inspection required.</p>
+                </div>
+
+            </div>
+
+            <div class="notice">
+
+                <div class="notice-icon green">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+
+                <div>
+                    <h4>Maintenance Reminder</h4>
+                    <p>Check the hydraulic press.</p>
+                </div>
+
+            </div>
+
+        </div>
+
     </section>
-</div>
 
-<script src="technician.js"></script>
+
+    <!-- WORK ORDER TABLE -->
+
+    <section class="table-panel" id="machines">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Assigned Work Order Details</h3>
+                <p>Update your maintenance task status below</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Work Order</th>
+                        <th>Machine</th>
+                        <th>Problem</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="workTable">
+
+                    <tr>
+                        <td>WO001</td>
+                        <td>CNC Machine</td>
+                        <td>Motor issue</td>
+                        <td>10-12-2026</td>
+
+                        <td>
+                            <select class="status-select">
+                                <option selected>Assigned</option>
+                                <option>In Progress</option>
+                                <option>Completed</option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <button class="update-btn"
+                            onclick="updateTask(this)">
+                                Update
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>WO002</td>
+                        <td>Hydraulic Press</td>
+                        <td>Oil leakage</td>
+                        <td>12-12-2026</td>
+
+                        <td>
+                            <select class="status-select">
+                                <option>Assigned</option>
+                                <option selected>In Progress</option>
+                                <option>Completed</option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <button class="update-btn"
+                            onclick="updateTask(this)">
+                                Update
+                            </button>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <p>© 2026 MaintainIQ | Industrial Asset Management</p>
+        <p>Technician Portal</p>
+    </footer>
+
+</main>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// BELL NOTIFICATION DROPDOWN
+
+function toggleNotifications(event) {
+
+    event.stopPropagation();
+
+    document.getElementById("notificationDropdown")
+        .classList.toggle("show");
+
+}
+
+
+// MARK ALL NOTIFICATIONS AS READ
+
+function markAllRead() {
+
+    document.getElementById("bellCount").style.display = "none";
+
+    document.getElementById("notificationList").innerHTML = `
+
+        <div class="notification-empty">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <p>You're all caught up!</p>
+
+            <small>No new notifications</small>
+
+        </div>
+
+    `;
+
+}
+
+
+// CLOSE NOTIFICATION DROPDOWN
+
+document.addEventListener("click", function(event) {
+
+    const wrapper = document.querySelector(".notification-wrapper");
+
+    if (wrapper && !wrapper.contains(event.target)) {
+
+        document.getElementById("notificationDropdown")
+            .classList.remove("show");
+
+    }
+
+});
+
+
+// UPDATE WORK ORDER STATUS
+
+function updateTask(button) {
+
+    const row = button.closest("tr");
+
+    const select = row.querySelector(".status-select");
+
+    const status = select.value;
+
+    alert(
+        "Work order " + row.cells[0].textContent +
+        " updated to " + status
+    );
+
+    updateDashboard();
+
+    updateTaskBadge(row, status);
+
+}
+
+
+// UPDATE STATUS BADGE
+
+function updateTaskBadge(row, status) {
+
+    const taskNames = {
+        "WO001": "CNC Machine Inspection",
+        "WO002": "Hydraulic Press Repair"
+    };
+
+    const taskId = row.cells[0].textContent.trim();
+
+    const taskName = taskNames[taskId];
+
+    if (!taskName) return;
+
+    document.querySelectorAll(".task").forEach(task => {
+
+        if (task.querySelector("h4").textContent === taskName) {
+
+            const badge = task.querySelector(".badge");
+
+            badge.textContent =
+                status === "Assigned" ? "Pending" : status;
+
+            badge.className = "badge " +
+                (status === "Assigned" ? "pending" :
+                 status === "In Progress" ? "progress" :
+                 "completed");
+
+        }
+
+    });
+
+}
+
+
+// AUTOMATIC DASHBOARD COUNTERS
+
+function updateDashboard() {
+
+    const selects = document.querySelectorAll(".status-select");
+
+    let progress = 0;
+    let completed = 0;
+
+    selects.forEach(select => {
+
+        if (select.value === "In Progress") progress++;
+
+        if (select.value === "Completed") completed++;
+
+    });
+
+    document.getElementById("totalTasks").textContent =
+        selects.length;
+
+    document.getElementById("progressTasks").textContent =
+        progress;
+
+    document.getElementById("completedTasks").textContent =
+        completed;
+
+}
+
+
+// SIDEBAR ACTIVE MENU
+
+document.querySelectorAll(".menu a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        document.querySelectorAll(".menu a").forEach(item => {
+
+            item.classList.remove("active");
+
+        });
+
+        this.classList.add("active");
+
+    });
+
+});
+
+
+// INITIAL DASHBOARD UPDATE
+
+updateDashboard();
+
+</script>
+
 </body>
 </html>

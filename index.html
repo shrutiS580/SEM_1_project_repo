@@ -4,121 +4,420 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaintainIQ - Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="dashboard.css">
+    <title>Technician Dashboard | MaintainIQ</title>
+
+    <link rel="stylesheet" href="technicainstyle.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+
 <body>
 
-<div class="sidebar">
-    <h2>⚙ MaintainIQ</h2>
-    <a class="active" href="index.html">Dashboard</a>
-    <a href="#machines">Machines</a>
-    <a href="#requests">Maintenance Requests</a>
-    <a href="#technicians">Technicians</a>
-    <a href="#workorders">Work Orders</a>
-    <a href="#history">Maintenance History</a>
-    <a href="#costs">Repair Costs</a>
-    <a href="login.html">Logout</a>
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+                <h2>MaintainIQ</h2>
+                <p>PLANT OPERATIONS</p>
+            </div>
+        </div>
+
+        <div class="menu-heading">WORKSPACE</div>
+
+        <nav class="menu">
+            <a href="#" class="active">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#work-orders">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>My Work Orders</span>
+            </a>
+
+            <a href="#machines">
+                <i class="fa-solid fa-gears"></i>
+                <span>Assigned Machines</span>
+            </a>
+
+            <a href="#maintenance">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+
+            <a href="#history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Work History</span>
+            </a>
+        </nav>
+
+        <div class="menu-heading">ACCOUNT</div>
+
+        <nav class="menu">
+            <a href="#profile">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="#settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <a href="login.html">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+                <h4>MaintainIQ</h4>
+                <p>Technician Portal v1.0</p>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h2>Technician Dashboard</h2>
+                <p>Manage your assigned tasks and machine maintenance.</p>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="notification">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </div>
+
+                <div class="user-profile">
+                    <div class="avatar">T</div>
+                    <div>
+                        <h4>Technician</h4>
+                        <p>Maintenance Staff</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-card">
+
+            <div>
+                <span class="welcome-tag">TECHNICIAN WORKSPACE</span>
+
+                <h1>Welcome Back, Technician!</h1>
+
+                <p>
+                    Stay on top of your assigned work orders,
+                    maintain equipment and keep operations running smoothly.
+                </p>
+
+                <a href="#work-orders" class="welcome-btn">
+                    View My Tasks
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="welcome-illustration">
+                <i class="fa-solid fa-user-gear"></i>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="statistics">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p>Total Assigned Tasks</p>
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                </div>
+                <h2>12</h2>
+                <span>Tasks assigned to you</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p>Pending Tasks</p>
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                </div>
+                <h2>04</h2>
+                <span>Waiting for completion</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p>Completed Tasks</p>
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <h2>08</h2>
+                <span>Successfully completed</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p>Assigned Machines</p>
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                </div>
+                <h2>06</h2>
+                <span>Machines under your care</span>
+            </div>
+
+        </section>
+
+
+        <!-- WORK ORDERS AND NOTIFICATIONS -->
+        <section class="content-grid">
+
+            <!-- WORK ORDERS -->
+            <div class="panel" id="work-orders">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>My Work Orders</h3>
+                        <p>Recently assigned maintenance tasks</p>
+                    </div>
+
+                    <a href="#history">View All</a>
+                </div>
+
+
+                <div class="task-item">
+
+                    <div class="task-icon">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+
+                    <div class="task-details">
+                        <h4>CNC Machine Inspection</h4>
+                        <p>Machine ID: CNC001</p>
+                        <span>Due: 10 Dec 2026</span>
+                    </div>
+
+                    <span class="badge pending">Pending</span>
+
+                </div>
+
+
+                <div class="task-item">
+
+                    <div class="task-icon">
+                        <i class="fa-solid fa-industry"></i>
+                    </div>
+
+                    <div class="task-details">
+                        <h4>Lathe Machine Repair</h4>
+                        <p>Machine ID: LAT002</p>
+                        <span>Due: 11 Dec 2026</span>
+                    </div>
+
+                    <span class="badge progress">In Progress</span>
+
+                </div>
+
+
+                <div class="task-item">
+
+                    <div class="task-icon">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+
+                    <div class="task-details">
+                        <h4>Drilling Machine Service</h4>
+                        <p>Machine ID: DRL003</p>
+                        <span>Due: 12 Dec 2026</span>
+                    </div>
+
+                    <span class="badge pending">Pending</span>
+
+                </div>
+
+
+                <div class="task-item">
+
+                    <div class="task-icon">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+
+                    <div class="task-details">
+                        <h4>Hydraulic Press Maintenance</h4>
+                        <p>Machine ID: HYD004</p>
+                        <span>Due: 08 Dec 2026</span>
+                    </div>
+
+                    <span class="badge completed">Completed</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- NOTIFICATIONS -->
+            <div class="panel" id="maintenance">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>Important updates</p>
+                    </div>
+
+                    <i class="fa-regular fa-bell notification-heading"></i>
+                </div>
+
+
+                <div class="notification-item">
+                    <div class="notice-icon orange-bg">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <h4>New Work Order Assigned</h4>
+                        <p>CNC Machine requires inspection.</p>
+                        <small>Recently</small>
+                    </div>
+                </div>
+
+
+                <div class="notification-item">
+                    <div class="notice-icon green-bg">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <h4>Task Completed</h4>
+                        <p>Hydraulic Press maintenance completed.</p>
+                        <small>Today</small>
+                    </div>
+                </div>
+
+
+                <div class="notification-item">
+                    <div class="notice-icon blue-bg">
+                        <i class="fa-solid fa-calendar"></i>
+                    </div>
+                    <div>
+                        <h4>Upcoming Maintenance</h4>
+                        <p>Lathe Machine service is scheduled.</p>
+                        <small>Tomorrow</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MACHINE TABLE -->
+        <section class="panel machine-panel" id="machines">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Assigned Machines</h3>
+                    <p>Machines allocated to your account</p>
+                </div>
+
+                <a href="#machines">View All</a>
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Machine ID</th>
+                            <th>Machine Name</th>
+                            <th>Department</th>
+                            <th>Last Maintenance</th>
+                            <th>Machine Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>#CNC001</td>
+                            <td>CNC Machine</td>
+                            <td>Production</td>
+                            <td>02 Dec 2026</td>
+                            <td><span class="badge completed">Operational</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#LAT002</td>
+                            <td>Lathe Machine</td>
+                            <td>Manufacturing</td>
+                            <td>28 Nov 2026</td>
+                            <td><span class="badge progress">Maintenance</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#DRL003</td>
+                            <td>Drilling Machine</td>
+                            <td>Production</td>
+                            <td>20 Nov 2026</td>
+                            <td><span class="badge pending">Inspection Due</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#HYD004</td>
+                            <td>Hydraulic Press</td>
+                            <td>Assembly</td>
+                            <td>08 Dec 2026</td>
+                            <td><span class="badge completed">Operational</span></td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>© 2026 MaintainIQ | Industrial Asset Management System</p>
+            <p>Technician Portal</p>
+        </footer>
+
+    </main>
+
 </div>
 
-<div class="main-content">
-    <header>
-        <div>
-            <h1>Dashboard</h1>
-            <p>Welcome to MaintainIQ Admin Panel</p>
-        </div>
-        <div class="profile">Administrator</div>
-    </header>
-
-    <section class="cards">
-        <div class="card">
-            <h3>Total Machines</h3>
-            <h2 id="totalMachines">120</h2>
-        </div>
-        <div class="card">
-            <h3>Operational</h3>
-            <h2 id="operational">95</h2>
-        </div>
-        <div class="card">
-            <h3>Under Maintenance</h3>
-            <h2 id="underMaintenance">15</h2>
-        </div>
-        <div class="card">
-            <h3>Open Work Orders</h3>
-            <h2 id="openOrders">10</h2>
-        </div>
-    </section>
-
-    <section class="content-box" id="machines">
-        <div class="section-heading">
-            <h2>Machine Overview</h2>
-            <button onclick="alert('Connect this button to your Add Machine form.')">+ Add Machine</button>
-        </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Machine ID</th>
-                    <th>Machine Name</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>MC001</td>
-                    <td>CNC Machine</td>
-                    <td>Production Unit A</td>
-                    <td><span class="status green">Operational</span></td>
-                </tr>
-                <tr>
-                    <td>MC002</td>
-                    <td>Hydraulic Press</td>
-                    <td>Production Unit B</td>
-                    <td><span class="status orange">Maintenance</span></td>
-                </tr>
-                <tr>
-                    <td>MC003</td>
-                    <td>Drilling Machine</td>
-                    <td>Production Unit C</td>
-                    <td><span class="status red">Out of Service</span></td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section class="content-box" id="workorders">
-        <h2>Recent Maintenance Requests</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Request ID</th>
-                    <th>Machine</th>
-                    <th>Issue</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>REQ001</td>
-                    <td>CNC Machine</td>
-                    <td>Motor issue</td>
-                    <td>High</td>
-                    <td>Pending</td>
-                </tr>
-                <tr>
-                    <td>REQ002</td>
-                    <td>Hydraulic Press</td>
-                    <td>Oil leakage</td>
-                    <td>Medium</td>
-                    <td>Assigned</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-</div>
+<script src="technicain.js"></script>
 
 </body>
 </html>
