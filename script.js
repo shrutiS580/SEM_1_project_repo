@@ -1,28 +1,29 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ==============================
-    // 1. SIDEBAR MENU
-    // ==============================
+    // =====================================
+    // 1. SIDEBAR
+    // =====================================
 
     const sidebar = document.getElementById("sidebar");
     const menuToggle = document.getElementById("menuToggle");
 
-    if (menuToggle && sidebar) {
+    if (sidebar && menuToggle) {
         menuToggle.addEventListener("click", function () {
             sidebar.classList.toggle("active");
         });
     }
 
-    // ==============================
-    // 2. LOGOUT FUNCTION
-    // ==============================
+    // =====================================
+    // 2. LOGOUT
+    // =====================================
 
-    const logout = document.getElementById("logout");
+    const logout = document.querySelector(".logout") ||
+                   document.getElementById("logout");
 
     if (logout) {
-        logout.addEventListener("click", function (e) {
-            e.preventDefault();
+        logout.addEventListener("click", function (event) {
+            event.preventDefault();
 
             if (confirm("Are you sure you want to logout?")) {
                 window.location.href = "login.html";
@@ -30,48 +31,110 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ==============================
+    // =====================================
     // 3. MACHINE DATA
-    // ==============================
+    // =====================================
 
-    let machines = JSON.parse(localStorage.getItem("machines")) || [
-        {
-            id: "M001",
-            name: "CNC Machine",
-            location: "Production Unit A",
-            category: "Manufacturing",
-            status: "Operational"
-        },
-        {
-            id: "M002",
-            name: "Hydraulic Press",
-            location: "Production Unit B",
-            category: "Press Machine",
-            status: "Maintenance"
-        },
-        {
-            id: "M003",
-            name: "Lathe Machine",
-            location: "Production Unit C",
-            category: "Manufacturing",
-            status: "Operational"
-        },
-        {
-            id: "M004",
-            name: "Drilling Machine",
-            location: "Production Unit D",
-            category: "Drilling",
-            status: "Inactive"
+    function normalizeStatus(status) {
+
+        const value = String(status || "").toLowerCase().trim();
+
+        if (
+            value === "operational" ||
+            value === "running"
+        ) {
+            return "Operational";
         }
-    ];
 
-    function saveMachines() {
-        localStorage.setItem("machines", JSON.stringify(machines));
+        if (
+            value === "maintenance" ||
+            value === "under maintenance"
+        ) {
+            return "Under Maintenance";
+        }
+
+        if (
+            value === "inactive" ||
+            value === "breakdown" ||
+            value === "out of order"
+        ) {
+            return "Out of Order";
+        }
+
+        return status || "Operational";
     }
 
-    // ==============================
+    // Convert older machine records into the new format
+    function normalizeMachine(machine) {
+
+        return {
+            machineId: String(
+                machine.machineId || machine.id || ""
+            ),
+
+            machineName: String(
+                machine.machineName || machine.name || "Unnamed Machine"
+            ),
+
+            machineType: String(
+                machine.machineType || machine.category || "Not specified"
+            ),
+
+            department: String(
+                machine.department || machine.location || "Not specified"
+            ),
+
+            installationDate: String(
+                machine.installationDate || ""
+            ),
+
+            machineStatus: normalizeStatus(
+                machine.machineStatus || machine.status
+            )
+        };
+    }
+
+    function loadMachines() {
+
+        try {
+            const saved = localStorage.getItem("machines");
+
+            if (!saved) {
+                return [];
+            }
+
+            const data = JSON.parse(saved);
+
+            if (!Array.isArray(data)) {
+                console.error("Invalid machine data in Local Storage.");
+                return [];
+            }
+
+            return data
+                .filter(machine => machine && typeof machine === "object")
+                .map(normalizeMachine);
+
+        } catch (error) {
+            console.error("Unable to load machines:", error);
+            return [];
+        }
+    }
+
+    let machines = loadMachines();
+
+    function saveMachines() {
+        localStorage.setItem(
+            "machines",
+            JSON.stringify(machines)
+        );
+    }
+
+    // Save migrated records in the standard format
+    saveMachines();
+
+    // =====================================
     // 4. MACHINE TABLE
-    // ==============================
+    // =====================================
 
     const machineTable = document.getElementById("machineTable");
 
@@ -81,234 +144,261 @@ document.addEventListener("DOMContentLoaded", function () {
 
         machineTable.innerHTML = "";
 
+        if (data.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 3;
+            cell.textContent = "No machines registered yet.";
+            cell.style.textAlign = "center";
+            cell.style.padding = "25px";
+
+            row.appendChild(cell);
+            machineTable.appendChild(row);
+
+            return;
+        }
+
         data.forEach(function (machine) {
 
             const row = document.createElement("tr");
 
-            const values = [
-                machine.id,
-                machine.name,
-                machine.location,
-                machine.category,
-                machine.status
-            ];
+            // Machine ID
+            const idCell = document.createElement("td");
+            idCell.textContent = machine.machineId;
 
-            values.forEach(function (value, index) {
-                const cell = document.createElement("td");
+            // Machine Name
+            const nameCell = document.createElement("td");
+            nameCell.textContent = machine.machineName;
 
-                if (index === 4) {
-                    const status = document.createElement("span");
-                    status.className = "status " + machine.status.toLowerCase();
-                    status.textContent = machine.status;
-                    cell.appendChild(status);
-                } else {
-                    cell.textContent = value;
-                }
+            // Machine Status
+            const statusCell = document.createElement("td");
 
-                row.appendChild(cell);
-            });
+            const statusBadge = document.createElement("span");
+            statusBadge.className =
+                "status " +
+                machine.machineStatus
+                    .toLowerCase()
+                    .replace(/\s+/g, "-");
 
-            const actionCell = document.createElement("td");
+            statusBadge.textContent = machine.machineStatus;
 
-            const deleteBtn = document.createElement("button");
-            deleteBtn.textContent = "Delete";
-            deleteBtn.className = "delete-btn";
+            statusCell.appendChild(statusBadge);
 
-            deleteBtn.addEventListener("click", function () {
-                if (confirm("Delete this machine?")) {
-                    machines = machines.filter(m => m.id !== machine.id);
-                    saveMachines();
-                    displayMachines();
-                    updateStatistics();
-                }
-            });
-
-            actionCell.appendChild(deleteBtn);
-            row.appendChild(actionCell);
+            row.appendChild(idCell);
+            row.appendChild(nameCell);
+            row.appendChild(statusCell);
 
             machineTable.appendChild(row);
         });
     }
 
-    // ==============================
-    // 5. ADD MACHINE MODAL
-    // ==============================
+    // =====================================
+    // 5. ADD MACHINE FORM ON DASHBOARD
+    // =====================================
 
-    const addMachineBtn = document.getElementById("addMachineBtn");
-    const machineModal = document.getElementById("machineModal");
-    const closeModal = document.getElementById("closeModal");
     const machineForm = document.getElementById("machineForm");
-
-    if (addMachineBtn && machineModal) {
-        addMachineBtn.addEventListener("click", function () {
-            machineModal.style.display = "flex";
-        });
-    }
-
-    if (closeModal && machineModal) {
-        closeModal.addEventListener("click", function () {
-            machineModal.style.display = "none";
-        });
-    }
 
     if (machineForm) {
 
-        machineForm.addEventListener("submit", function (e) {
+        machineForm.addEventListener("submit", function (event) {
 
-            e.preventDefault();
+            event.preventDefault();
 
-            const id = document.getElementById("machineId").value.trim();
-            const name = document.getElementById("machineName").value.trim();
-            const location = document.getElementById("machineLocation").value.trim();
-            const category = document.getElementById("machineCategory").value;
-            const status = document.getElementById("machineStatus").value;
+            const idInput = document.getElementById("machineId");
+            const nameInput = document.getElementById("machineName");
+            const statusInput = document.getElementById("machineStatus");
 
-            if (!id || !name || !location || !category || !status) {
+            if (!idInput || !nameInput || !statusInput) {
+                return;
+            }
+
+            const id = idInput.value.trim();
+            const name = nameInput.value.trim();
+            const status = normalizeStatus(statusInput.value);
+
+            if (!id || !name || !status) {
                 alert("Please fill all machine details.");
                 return;
             }
 
-            const exists = machines.some(machine => machine.id === id);
+            // Check duplicate Machine ID
+            const exists = machines.some(function (machine) {
+                return machine.machineId.toLowerCase() ===
+                       id.toLowerCase();
+            });
 
             if (exists) {
                 alert("Machine ID already exists!");
                 return;
             }
 
-            machines.push({
-                id,
-                name,
-                location,
-                category,
-                status
-            });
+            // Save using the same format as Add Machine page
+            const newMachine = {
+                machineId: id,
+                machineName: name,
+                machineType: "Not specified",
+                department: "Not specified",
+                installationDate: "",
+                machineStatus: status
+            };
+
+            machines.push(newMachine);
 
             saveMachines();
             displayMachines();
             updateStatistics();
 
             machineForm.reset();
-            machineModal.style.display = "none";
 
             alert("Machine added successfully!");
         });
     }
 
-    // ==============================
+    // =====================================
     // 6. SEARCH MACHINES
-    // ==============================
+    // =====================================
 
     const searchInput = document.getElementById("searchInput");
 
-    if (searchInput) {
-        searchInput.addEventListener("input", function () {
+    function applyFilters() {
 
-            const searchValue = this.value.toLowerCase();
+        const searchValue = searchInput
+            ? searchInput.value.toLowerCase().trim()
+            : "";
 
-            const filtered = machines.filter(machine =>
-                machine.id.toLowerCase().includes(searchValue) ||
-                machine.name.toLowerCase().includes(searchValue) ||
-                machine.location.toLowerCase().includes(searchValue)
-            );
+        const statusFilter = document.getElementById("statusFilter");
 
-            displayMachines(filtered);
+        const selectedStatus = statusFilter
+            ? statusFilter.value
+            : "All";
+
+        const filtered = machines.filter(function (machine) {
+
+            const matchesSearch =
+                machine.machineId.toLowerCase().includes(searchValue) ||
+                machine.machineName.toLowerCase().includes(searchValue) ||
+                machine.machineType.toLowerCase().includes(searchValue) ||
+                machine.department.toLowerCase().includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "All" ||
+                normalizeStatus(selectedStatus) === machine.machineStatus;
+
+            return matchesSearch && matchesStatus;
         });
+
+        displayMachines(filtered);
     }
 
-    // ==============================
-    // 7. FILTER MACHINE STATUS
-    // ==============================
+    if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+    }
 
     const statusFilter = document.getElementById("statusFilter");
 
     if (statusFilter) {
-        statusFilter.addEventListener("change", function () {
-
-            const selectedStatus = this.value;
-
-            const filtered = selectedStatus === "All"
-                ? machines
-                : machines.filter(machine =>
-                    machine.status.toLowerCase() === selectedStatus.toLowerCase()
-                );
-
-            displayMachines(filtered);
-        });
+        statusFilter.addEventListener("change", applyFilters);
     }
 
-    // ==============================
-    // 8. DASHBOARD STATISTICS
-    // ==============================
+    // =====================================
+    // 7. DASHBOARD STATISTICS
+    // =====================================
 
     function updateStatistics() {
 
         const total = machines.length;
 
-        const operational = machines.filter(
-            m => m.status === "Operational"
-        ).length;
+        const operational = machines.filter(function (machine) {
+            return machine.machineStatus === "Operational";
+        }).length;
 
-        const maintenance = machines.filter(
-            m => m.status === "Maintenance"
-        ).length;
+        const maintenance = machines.filter(function (machine) {
+            return machine.machineStatus === "Under Maintenance";
+        }).length;
 
-        const inactive = machines.filter(
-            m => m.status === "Inactive"
-        ).length;
+        const outOfOrder = machines.filter(function (machine) {
+            return machine.machineStatus === "Out of Order";
+        }).length;
 
-        const totalElement = document.getElementById("totalMachines");
+        const totalElement =
+            document.getElementById("totalMachines");
 
-        if (totalElement) totalElement.textContent = total;
+        const maintenanceElement =
+            document.getElementById("machinesUnderMaintenance");
 
-        const operationalElement = document.getElementById("operationalMachines");
-        if (operationalElement) operationalElement.textContent = operational;
+        const operationalElement =
+            document.getElementById("operationalMachines");
 
-        const maintenanceElement = document.getElementById("maintenanceMachines");
-        if (maintenanceElement) maintenanceElement.textContent = maintenance;
+        const inactiveElement =
+            document.getElementById("inactiveMachines");
 
-        const inactiveElement = document.getElementById("inactiveMachines");
-        if (inactiveElement) inactiveElement.textContent = inactive;
+        if (totalElement) {
+            totalElement.textContent = total;
+        }
+
+        if (maintenanceElement) {
+            maintenanceElement.textContent = maintenance;
+        }
+
+        if (operationalElement) {
+            operationalElement.textContent = operational;
+        }
+
+        if (inactiveElement) {
+            inactiveElement.textContent = outOfOrder;
+        }
     }
 
-    // ==============================
-    // 9. NOTIFICATIONS
-    // ==============================
+    // =====================================
+    // 8. NOTIFICATIONS
+    // =====================================
 
-    const notificationBtn = document.getElementById("notificationBtn");
-    const notificationPanel = document.getElementById("notificationPanel");
+    const notificationBtn =
+        document.getElementById("notificationBtn");
+
+    const notificationPanel =
+        document.getElementById("notificationPanel");
 
     if (notificationBtn && notificationPanel) {
+
         notificationBtn.addEventListener("click", function () {
             notificationPanel.classList.toggle("show");
         });
     }
 
-    // ==============================
-    // 10. SIDEBAR NAVIGATION
-    // ==============================
+    // =====================================
+    // 9. SIDEBAR NAVIGATION
+    // =====================================
 
-    document.querySelectorAll(".menu a").forEach(function (link) {
+    document.querySelectorAll(".sidebar-nav a, .sidebar-bottom a")
+        .forEach(function (link) {
 
-        link.addEventListener("click", function () {
+            link.addEventListener("click", function () {
 
-            document.querySelectorAll(".menu a").forEach(function (item) {
-                item.classList.remove("active");
+                document.querySelectorAll(
+                    ".sidebar-nav a, .sidebar-bottom a"
+                ).forEach(function (item) {
+                    item.classList.remove("active");
+                });
+
+                this.classList.add("active");
+
+                if (sidebar) {
+                    sidebar.classList.remove("active");
+                }
             });
-
-            this.classList.add("active");
-
-            if (sidebar) {
-                sidebar.classList.remove("active");
-            }
         });
-    });
 
-    // ==============================
-    // 11. INITIALIZE DASHBOARD
-    // ==============================
+    // =====================================
+    // 10. INITIALIZE DASHBOARD
+    // =====================================
 
-    saveMachines();
     displayMachines();
     updateStatistics();
+
+    console.log("MaintainIQ Dashboard loaded.");
+    console.log("Saved machines:", machines);
 
 });
