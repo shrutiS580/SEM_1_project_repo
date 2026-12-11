@@ -1,20 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MaintainIQ | Admin Dashboard</title>
+
     <link rel="stylesheet" href="dashboard.css">
+
     <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+
 <body>
 
 <div class="dashboard-layout">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
+
         <div class="brand">
-            <div class="brand-icon"><i class="fa-solid fa-industry"></i></div>
+            <div class="brand-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
             <div>
                 <h2>MaintainIQ</h2>
                 <span>PLANT OPERATIONS</span>
@@ -24,165 +32,281 @@
         <p class="sidebar-heading">WORKSPACE</p>
 
         <nav class="sidebar-nav">
-            <a href="#dashboard" class="nav-link active"><i class="fa-solid fa-grip"></i><span>Dashboard</span></a>
-            <a href="#machines" class="nav-link"><i class="fa-solid fa-gears"></i><span>Machines</span></a>
-            <a href="#assignments" class="nav-link"><i class="fa-solid fa-screwdriver-wrench"></i><span>Work Orders</span></a>
-            <a href="#technicians" class="nav-link"><i class="fa-solid fa-users"></i><span>Technicians</span></a>
-            <a href="#history" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i><span>Maintenance History</span></a>
-            <a href="#reports" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>Costs & Reports</span></a>
+
+            <a href="#dashboard" class="nav-link active">
+                <i class="fa-solid fa-grip"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#machines" class="nav-link">
+                <i class="fa-solid fa-gears"></i>
+                <span>Machines</span>
+            </a>
+
+            <!-- NEW ADD MACHINE LINK -->
+            <a href="add_machine.html" class="nav-link">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Machine</span>
+            </a>
+
+            <a href="#assignments" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Work Orders</span>
+            </a>
+
+            <a href="#technicians" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a href="#history" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Maintenance History</span>
+            </a>
+
+            <a href="#reports" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Costs & Reports</span>
+            </a>
+
         </nav>
 
+        <!-- SYSTEM STATUS -->
         <div class="system-status">
+
             <p class="sidebar-heading">SYSTEM STATUS</p>
+
             <div class="system-online">
                 <span class="online-dot"></span>
                 All services operational
             </div>
+
             <small>Last sync: just now</small>
+
         </div>
 
+        <!-- SIDEBAR BOTTOM -->
         <div class="sidebar-bottom">
-            <a href="#settings" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
-            <a href="login.html" class="nav-link logout">
-                <i class="fa-solid fa-right-from-bracket"></i><span>Log out</span>
+
+            <a href="#settings" class="nav-link">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
             </a>
+
+            <a href="login.html" class="nav-link logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Log out</span>
+            </a>
+
         </div>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="main-content" id="dashboard">
 
+        <!-- TOP HEADER -->
         <header class="topbar">
+
             <div class="page-heading">
                 <h1>Admin Dashboard</h1>
                 <p>Welcome back! Here's your plant operations overview.</p>
             </div>
 
             <div class="topbar-right">
+
                 <div class="plant-info">
                     <i class="fa-solid fa-location-dot"></i>
                     Central Manufacturing Plant
                 </div>
+
                 <div class="admin-profile">
                     <div class="profile-avatar">A</div>
+
                     <div>
                         <strong>Administrator</strong>
                         <small>System Admin</small>
                     </div>
                 </div>
+
             </div>
+
         </header>
 
+
+        <!-- WELCOME SECTION -->
         <section class="welcome-section">
+
             <div>
                 <span class="welcome-label">PLANT OVERVIEW</span>
                 <h2>Operations Overview</h2>
                 <p>Monitor your machines, technicians and maintenance activities.</p>
             </div>
+
             <div class="today-date">
                 <i class="fa-regular fa-calendar"></i>
                 Plant Operations Dashboard
             </div>
+
         </section>
+
 
         <!-- SIX DASHBOARD STATISTICS -->
         <section class="stats-grid">
 
             <div class="stat-card">
-                <div class="stat-icon icon-green"><i class="fa-solid fa-gears"></i></div>
+
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+
                 <div>
                     <p>Total Machines</p>
                     <h2 id="totalMachines">0</h2>
                     <small>Registered machines</small>
                 </div>
+
             </div>
 
+
             <div class="stat-card">
-                <div class="stat-icon icon-orange"><i class="fa-solid fa-clipboard-list"></i></div>
+
+                <div class="stat-icon icon-orange">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+
                 <div>
                     <p>Pending Work</p>
                     <h2 id="assignedTasks">0</h2>
                     <small>Tasks not completed</small>
                 </div>
+
             </div>
 
+
             <div class="stat-card">
-                <div class="stat-icon icon-blue"><i class="fa-solid fa-circle-check"></i></div>
+
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
                 <div>
                     <p>Completed Work</p>
                     <h2 id="completedTasks">0</h2>
                     <small>Successfully completed</small>
                 </div>
+
             </div>
 
+
             <div class="stat-card">
-                <div class="stat-icon icon-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+
+                <div class="stat-icon icon-red">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+
                 <div>
                     <p>High Priority</p>
                     <h2 id="highPriority">0</h2>
                     <small>Requires attention</small>
                 </div>
+
             </div>
 
-            <!-- NEW CARD: TECHNICIANS -->
+
+            <!-- TECHNICIANS -->
             <div class="stat-card">
-                <div class="stat-icon icon-green"><i class="fa-solid fa-users"></i></div>
+
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
                 <div>
                     <p>Technicians</p>
                     <h2 id="activeTechnicians">0</h2>
                     <small>Configured technician accounts</small>
                 </div>
+
             </div>
 
-            <!-- NEW CARD: MACHINES UNDER MAINTENANCE -->
+
+            <!-- MACHINES UNDER MAINTENANCE -->
             <div class="stat-card">
-                <div class="stat-icon icon-orange"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+
+                <div class="stat-icon icon-orange">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
                 <div>
                     <p>Machines Under Maintenance</p>
                     <h2 id="machinesUnderMaintenance">0</h2>
                     <small>Currently in maintenance</small>
                 </div>
+
             </div>
 
         </section>
 
+
         <!-- MACHINE MANAGEMENT -->
         <section class="content-card" id="machines">
+
             <div class="section-heading">
+
                 <div>
                     <span class="section-label">MACHINE OPERATIONS</span>
                     <h2>Machine Management</h2>
                     <p>Register and monitor your industrial machines.</p>
                 </div>
-                <div class="heading-icon"><i class="fa-solid fa-gears"></i></div>
+
+                <div class="heading-icon">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+
             </div>
 
+
             <form id="machineForm" class="machine-form">
+
                 <div class="form-group">
                     <label for="machineId">Machine ID</label>
-                    <input type="text" id="machineId" placeholder="Enter machine ID" required>
+                    <input type="text" id="machineId"
+                    placeholder="Enter machine ID" required>
                 </div>
+
 
                 <div class="form-group">
                     <label for="machineName">Machine Name</label>
-                    <input type="text" id="machineName" placeholder="Enter machine name" required>
+                    <input type="text" id="machineName"
+                    placeholder="Enter machine name" required>
                 </div>
+
 
                 <div class="form-group">
                     <label for="machineStatus">Machine Status</label>
+
                     <select id="machineStatus">
                         <option value="Running">Running</option>
                         <option value="Maintenance">Maintenance</option>
                         <option value="Breakdown">Breakdown</option>
                     </select>
+
                 </div>
 
+
                 <button type="submit" class="primary-btn">
-                    <i class="fa-solid fa-plus"></i> Add Machine
+                    <i class="fa-solid fa-plus"></i>
+                    Add Machine
                 </button>
+
             </form>
 
+
             <div class="table-container">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>Machine ID</th>
@@ -190,83 +314,149 @@
                             <th>Current Status</th>
                         </tr>
                     </thead>
+
                     <tbody id="machineTable"></tbody>
+
                 </table>
+
             </div>
+
         </section>
+
 
         <!-- ASSIGN WORK TO TECHNICIAN -->
         <section class="assign-section" id="assignments">
+
             <div class="section-heading assign-heading">
+
                 <div>
                     <span class="section-label">TASK MANAGEMENT</span>
                     <h2>Assign Work to Technician</h2>
                     <p>Assign machine maintenance and repair tasks to your technicians.</p>
                 </div>
-                <div class="assign-icon"><i class="fa-solid fa-user-gear"></i></div>
+
+                <div class="assign-icon">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+
             </div>
 
+
             <form id="assignmentForm" class="assign-form">
+
                 <div class="form-group">
-                    <label for="assignMachine"><i class="fa-solid fa-gears"></i> Select Machine</label>
+
+                    <label for="assignMachine">
+                        <i class="fa-solid fa-gears"></i>
+                        Select Machine
+                    </label>
+
                     <select id="assignMachine" required>
                         <option value="">Choose a machine</option>
                     </select>
+
                 </div>
 
+
                 <div class="form-group">
-                    <label for="technicianEmail"><i class="fa-solid fa-user"></i> Assign Technician</label>
+
+                    <label for="technicianEmail">
+                        <i class="fa-solid fa-user"></i>
+                        Assign Technician
+                    </label>
+
                     <select id="technicianEmail" required>
                         <option value="">Choose a technician</option>
                         <option value="technician1@gmail.com">Technician 1</option>
                         <option value="technician2@gmail.com">Technician 2</option>
                         <option value="technician3@gmail.com">Technician 3</option>
                     </select>
+
                 </div>
 
+
                 <div class="form-group full-width">
-                    <label for="workDescription"><i class="fa-solid fa-align-left"></i> Work Description</label>
+
+                    <label for="workDescription">
+                        <i class="fa-solid fa-align-left"></i>
+                        Work Description
+                    </label>
+
                     <textarea id="workDescription"
                     placeholder="Describe the machine problem or maintenance work..."
                     rows="4" required></textarea>
+
                 </div>
 
+
                 <div class="form-group">
-                    <label for="priority"><i class="fa-solid fa-flag"></i> Priority Level</label>
+
+                    <label for="priority">
+                        <i class="fa-solid fa-flag"></i>
+                        Priority Level
+                    </label>
+
                     <select id="priority" required>
                         <option value="Low">Low Priority</option>
                         <option value="Medium">Medium Priority</option>
                         <option value="High">High Priority</option>
                     </select>
+
                 </div>
+
 
                 <div class="form-group">
-                    <label for="dueDate"><i class="fa-regular fa-calendar"></i> Completion Due Date</label>
+
+                    <label for="dueDate">
+                        <i class="fa-regular fa-calendar"></i>
+                        Completion Due Date
+                    </label>
+
                     <input type="date" id="dueDate" required>
+
                 </div>
 
+
                 <div class="assign-footer">
-                    <p><i class="fa-solid fa-circle-info"></i> Verify all task details before assigning.</p>
+
+                    <p>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Verify all task details before assigning.
+                    </p>
+
                     <button type="submit" class="assign-btn">
-                        <i class="fa-solid fa-paper-plane"></i> Assign Work
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Assign Work
                     </button>
+
                 </div>
+
             </form>
+
         </section>
+
 
         <!-- WORK ASSIGNMENT RECORDS -->
         <section class="content-card" id="technicians">
+
             <div class="section-heading">
+
                 <div>
                     <span class="section-label">WORK MONITORING</span>
                     <h2>Work Assignment Records</h2>
                     <p>Monitor technician assignments and task progress.</p>
                 </div>
-                <input type="text" id="searchWork" class="search-input" placeholder="Search work...">
+
+                <input type="text" id="searchWork"
+                class="search-input" placeholder="Search work...">
+
             </div>
 
+
             <div class="table-container">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>Machine</th>
@@ -277,65 +467,107 @@
                             <th>Status</th>
                         </tr>
                     </thead>
+
                     <tbody id="assignmentTable"></tbody>
+
                 </table>
+
             </div>
+
         </section>
 
+
+        <!-- FOOTER -->
         <footer class="footer">
             © 2026 MaintainIQ | Industrial Machine Management System
         </footer>
 
     </main>
+
 </div>
 
-<!-- KEEP YOUR EXISTING JAVASCRIPT FILE -->
+
+<!-- EXISTING JAVASCRIPT FILE -->
 <script src="script.js"></script>
 
-<!-- UPDATE THE TWO NEW DASHBOARD COUNTERS -->
+
+<!-- UPDATE DASHBOARD COUNTERS -->
 <script>
+
 (function () {
+
     function updateExtraDashboardCards() {
-        const technicianSelect = document.getElementById("technicianEmail");
-        const technicianCounter = document.getElementById("activeTechnicians");
-        const machineTable = document.getElementById("machineTable");
-        const maintenanceCounter = document.getElementById("machinesUnderMaintenance");
+
+        const technicianSelect =
+            document.getElementById("technicianEmail");
+
+        const technicianCounter =
+            document.getElementById("activeTechnicians");
+
+        const machineTable =
+            document.getElementById("machineTable");
+
+        const maintenanceCounter =
+            document.getElementById("machinesUnderMaintenance");
+
 
         if (technicianSelect && technicianCounter) {
-            const technicianCount = Array.from(technicianSelect.options)
+
+            const technicianCount =
+                Array.from(technicianSelect.options)
                 .filter(option => option.value.trim() !== "").length;
 
             technicianCounter.textContent = technicianCount;
+
         }
 
+
         if (machineTable && maintenanceCounter) {
-            const rows = Array.from(machineTable.querySelectorAll("tr"));
+
+            const rows =
+                Array.from(machineTable.querySelectorAll("tr"));
 
             const maintenanceCount = rows.filter(row => {
+
                 const statusCell = row.cells[2];
+
                 return statusCell &&
                     statusCell.textContent.toLowerCase().includes("maintenance");
+
             }).length;
 
             maintenanceCounter.textContent = maintenanceCount;
+
         }
+
     }
 
+
     document.addEventListener("DOMContentLoaded", function () {
+
         updateExtraDashboardCards();
 
-        const machineTable = document.getElementById("machineTable");
+        const machineTable =
+            document.getElementById("machineTable");
 
         if (machineTable) {
-            const observer = new MutationObserver(updateExtraDashboardCards);
+
+            const observer = new MutationObserver(
+                updateExtraDashboardCards
+            );
+
             observer.observe(machineTable, {
                 childList: true,
                 subtree: true,
                 characterData: true
             });
+
         }
+
     });
+
 })();
+
 </script>
 
 </body>
