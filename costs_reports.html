@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaintainIQ | Costs & Repairs</title>
+
+    <link rel="stylesheet" href="costs_reports.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+
+            <div>
+                <h2>MaintainIQ</h2>
+                <span>PLANT OPERATIONS</span>
+            </div>
+        </div>
+
+        <p class="sidebar-heading">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="dashboard.html" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="dashboard.html#machines" class="nav-link">
+                <i class="fa-solid fa-gears"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="add_machine.html" class="nav-link">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Machine</span>
+            </a>
+
+            <a href="dashboard.html#assignments" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Work Orders</span>
+            </a>
+
+            <a href="dashboard.html#technicians" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a href="machine_history.html" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Maintenance History</span>
+            </a>
+
+            <a href="costs_reports.html" class="nav-link active">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Costs & Repairs</span>
+            </a>
+
+        </nav>
+
+        <div class="system-status">
+
+            <p class="sidebar-heading">SYSTEM STATUS</p>
+
+            <div class="system-online">
+                <span class="online-dot"></span>
+                All services operational
+            </div>
+
+            <small>Local storage enabled</small>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <a href="#settings" class="nav-link">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+            <a href="login.html" class="nav-link logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Log out</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h1>Costs & Repairs</h1>
+                <p>Manage repair expenses and monitor maintenance costs.</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">A</div>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <small>System Admin</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <span class="welcome-label">FINANCIAL OVERVIEW</span>
+                <h2>Repair Cost Management</h2>
+                <p>Track machine repair expenses, labour costs and maintenance activities.</p>
+            </div>
+
+            <div class="welcome-icon">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                Cost Monitoring
+            </div>
+
+        </section>
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+
+                <div>
+                    <p>Total Repair Cost</p>
+                    <h2 id="totalRepairCost">₹0.00</h2>
+                    <small>Overall repair expenses</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <div>
+                    <p>Total Repairs</p>
+                    <h2 id="totalRepairs">0</h2>
+                    <small>Recorded repair activities</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-orange">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+                    <p>Pending Repairs</p>
+                    <h2 id="pendingRepairs">0</h2>
+                    <small>Repairs in progress or pending</small>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <p>Completed Repairs</p>
+                    <h2 id="completedRepairs">0</h2>
+                    <small>Successfully completed</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD REPAIR FORM -->
+        <section class="content-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">REPAIR MANAGEMENT</span>
+                    <h2>Add Repair Record</h2>
+                    <p>Enter machine repair details and associated expenses.</p>
+                </div>
+
+                <div class="heading-icon">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                </div>
+
+            </div>
+
+
+            <form id="repairForm" class="repair-form">
+
+                <div class="form-group">
+
+                    <label for="repairMachine">Select Machine</label>
+
+                    <select id="repairMachine" required>
+                        <option value="">Choose a machine</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="repairTechnician">Technician Name</label>
+
+                    <select id="repairTechnician" required>
+                        <option value="">Choose technician</option>
+                        <option value="Technician 1">Technician 1</option>
+                        <option value="Technician 2">Technician 2</option>
+                        <option value="Technician 3">Technician 3</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="repairDate">Repair Date</label>
+
+                    <input type="date" id="repairDate" required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="repairType">Repair Type</label>
+
+                    <select id="repairType" required>
+                        <option value="">Select repair type</option>
+                        <option value="Preventive Maintenance">Preventive Maintenance</option>
+                        <option value="Corrective Maintenance">Corrective Maintenance</option>
+                        <option value="Electrical Repair">Electrical Repair</option>
+                        <option value="Mechanical Repair">Mechanical Repair</option>
+                        <option value="Emergency Repair">Emergency Repair</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="repairDescription">Repair Description</label>
+
+                    <textarea id="repairDescription"
+                    rows="3"
+                    placeholder="Describe the repair work performed..."
+                    required></textarea>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="partsCost">Spare Parts Cost (₹)</label>
+
+                    <input type="number" id="partsCost"
+                    min="0" step="0.01" placeholder="Enter parts cost" required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="labourCost">Labour Cost (₹)</label>
+
+                    <input type="number" id="labourCost"
+                    min="0" step="0.01" placeholder="Enter labour cost" required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="totalCost">Total Repair Cost (₹)</label>
+
+                    <input type="text" id="totalCost"
+                    value="₹0.00" readonly>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="repairStatus">Repair Status</label>
+
+                    <select id="repairStatus" required>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-footer">
+
+                    <p>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Total repair cost is calculated automatically.
+                    </p>
+
+                    <button type="submit" class="primary-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Repair Record
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div id="repairMessage" class="repair-message"></div>
+
+        </section>
+
+
+        <!-- REPAIR RECORDS -->
+        <section class="content-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">EXPENSE TRACKING</span>
+                    <h2>Repair Records</h2>
+                    <p>View all registered repair activities and their costs.</p>
+                </div>
+
+                <input type="text" id="repairSearch"
+                class="search-input"
+                placeholder="Search repair records...">
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Repair Date</th>
+                            <th>Machine</th>
+                            <th>Technician</th>
+                            <th>Repair Type</th>
+                            <th>Parts Cost</th>
+                            <th>Labour Cost</th>
+                            <th>Total Cost</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="repairTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="record-footer">
+                <span id="recordCount">0 repair records</span>
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            © 2026 MaintainIQ | Industrial Machine Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="costs_reports.js"></script>
+
+</body>
+</html>

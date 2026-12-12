@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaintainIQ | Machine History</title>
+
+    <link rel="stylesheet" href="machine_history.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="history-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+                <h2>MaintainIQ</h2>
+                <span>PLANT OPERATIONS</span>
+            </div>
+        </div>
+
+        <p class="sidebar-heading">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">
+                <i class="fa-solid fa-grip"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="dashboard.html#machines" class="nav-link">
+                <i class="fa-solid fa-gears"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="add_machine.html" class="nav-link">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Machine</span>
+            </a>
+
+            <a href="dashboard.html#assignments" class="nav-link">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Work Orders</span>
+            </a>
+
+            <a href="dashboard.html#technicians" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a href="machine_history.html" class="nav-link active">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Machine History</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="index.html" class="nav-link logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Log out</span>
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Machine History</h1>
+                <p>Track machine registrations and maintenance work records.</p>
+            </div>
+
+            <a href="dashboard.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+
+        </header>
+
+
+        <!-- PAGE INTRO -->
+        <section class="welcome-section">
+
+            <div class="welcome-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+
+            <div>
+                <span class="section-label">MACHINE RECORDS</span>
+                <h2>Maintenance Activity Overview</h2>
+                <p>
+                    View registered machines, assigned maintenance work
+                    and available task progress records.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <div>
+                    <p>Total Machines</p>
+                    <h2 id="historyTotalMachines">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <p>Total Work Records</p>
+                    <h2 id="historyTotalWork">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+                <div>
+                    <p>Pending Work</p>
+                    <h2 id="historyPending">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <p>Completed Work</p>
+                    <h2 id="historyCompleted">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- FILTER SECTION -->
+        <section class="filter-card">
+
+            <div class="filter-heading">
+                <div>
+                    <h2>History Records</h2>
+                    <p>Search and filter machine activity.</p>
+                </div>
+
+                <div class="filter-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+            </div>
+
+            <div class="filter-controls">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input
+                        type="text"
+                        id="historySearch"
+                        placeholder="Search machine, technician or work..."
+                    >
+                </div>
+
+                <select id="historyType">
+                    <option value="all">All Record Types</option>
+                    <option value="machine">Machine Registration</option>
+                    <option value="work">Work Assignment</option>
+                </select>
+
+                <select id="historyStatus">
+                    <option value="all">All Statuses</option>
+                    <option value="running">Running</option>
+                    <option value="maintenance">Maintenance</option>
+                    <option value="breakdown">Breakdown</option>
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                    <option value="in progress">In Progress</option>
+                </select>
+
+                <button type="button" id="resetFilters" class="reset-btn">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY TABLE -->
+        <section class="history-card">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Machine Activity Records</h2>
+                    <p>All available machine and work assignment records.</p>
+                </div>
+
+                <span class="record-count" id="recordCount">0 Records</span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Record Type</th>
+                            <th>Machine Details</th>
+                            <th>Technician / Details</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTable">
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                Loading history records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            © 2026 MaintainIQ | Industrial Machine Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="machine_history.js"></script>
+
+</body>
+</html>

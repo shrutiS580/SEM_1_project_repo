@@ -1,277 +1,528 @@
 
+/* =====================================================
+   MAINTAINIQ - ADMIN DASHBOARD JAVASCRIPT
+   Storage: Browser Local Storage
+===================================================== */
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    const form = document.getElementById("machineForm");
-    const message = document.getElementById("formMessage");
+    /* -------------------------------------------------
+       1. STORAGE FUNCTIONS
+    ------------------------------------------------- */
 
-    const fields = [
-        "machineId",
-        "machineName",
-        "machineType",
-        "department",
-        "installationDate",
-        "machineStatus"
-    ];
-
-    if (!form || !message) {
-        alert("Machine form or message section not found. Check HTML.");
-        return;
-    }
-
-    // Today's date in local format
-    function getToday() {
-        const now = new Date();
-
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    }
-
-    const dateField = document.getElementById("installationDate");
-    dateField.max = getToday();
-
-    // Display messages
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = "form-message " + type;
-        message.style.display = "block";
-    }
-
-    // Clear errors
-    function clearErrors() {
-        fields.forEach(id => {
-            const input = document.getElementById(id);
-            const error = document.getElementById(id + "Error");
-
-            input.classList.remove("input-error");
-
-            if (error) {
-                error.textContent = "";
-            }
-        });
-    }
-
-    // Show field errors
-    function showError(id, text) {
-        const input = document.getElementById(id);
-        const error = document.getElementById(id + "Error");
-
-        input.classList.add("input-error");
-
-        if (error) {
-            error.textContent = text;
-        }
-    }
-
-    // Get machine records safely
-    function getMachines() {
-        const saved = localStorage.getItem("machines");
-
-        if (!saved) {
+    function getStorageData(key) {
+        try {
+            const data = JSON.parse(localStorage.getItem(key));
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            console.error("Error reading " + key, error);
             return [];
         }
-
-        const data = JSON.parse(saved);
-
-        if (!Array.isArray(data)) {
-            throw new Error("Invalid machine storage format.");
-        }
-
-        return data;
     }
 
-    // SAVE MACHINE
-    form.addEventListener("submit", function (event) {
+    function saveStorageData(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+    }
 
-        event.preventDefault();
+    function normalizeStatus(status) {
+        const value = String(status || "Running").toLowerCase();
 
-        clearErrors();
-        message.style.display = "none";
+        if (value.includes("maintenance")) return "Maintenance";
+        if (value.includes("breakdown") ||
+            value.includes("inactive") ||
+            value.includes("out of order")) {
+            return "Breakdown";
+        }
 
-        const machine = {
-            machineId: document.getElementById("machineId").value.trim(),
-            machineName: document.getElementById("machineName").value.trim(),
-            machineType: document.getElementById("machineType").value,
-            department: document.getElementById("department").value,
-            installationDate: dateField.value,
-            machineStatus: document.getElementById("machineStatus").value
+        return "Running";
+    }
+
+    function normalizeMachine(machine) {
+        return {
+            machineId: machine.machineId || machine.id || "",
+            machineName: machine.machineName || machine.name || "",
+            machineType: machine.machineType || machine.category || "Not specified",
+            department: machine.department || machine.location || "Not specified",
+            installationDate: machine.installationDate || "",
+            machineStatus: normalizeStatus(
+                machine.machineStatus || machine.status
+            )
         };
+    }
 
-        let valid = true;
+    function getMachines() {
+        const machines = getStorageData("machines").map(normalizeMachine);
+        saveStorageData("machines", machines);
+        return machines;
+    }
 
-        // Required field validation
-        fields.forEach(id => {
-            if (!machine[id]) {
-                showError(id, "This field is required.");
-                valid = false;
-            }
-        });
+    function getAssignments() {
+        // Also supports the earlier workAssignments storage key.
+        let assignments = getStorageData("assignments");
 
-        // Machine ID validation
-        if (machine.machineId &&
-            !/^[A-Za-z0-9-]{3,20}$/.test(machine.machineId)) {
-
-            showError("machineId",
-                "Use 3-20 letters, numbers or hyphens.");
-
-            valid = false;
+        if (assignments.length === 0) {
+            assignments = getStorageData("workAssignments");
         }
 
-        // Machine name validation
-        if (machine.machineName &&
-            !/^[A-Za-z0-9 _-]{2,60}$/.test(machine.machineName)) {
+        return assignments;
+    }
 
-            showError("machineName",
-                "Enter a valid machine name.");
 
-            valid = false;
+    /* -------------------------------------------------
+       2. SUCCESS / ERROR MESSAGE
+    ------------------------------------------------- */
+
+    function showMessage(element, message, type) {
+        if (!element) return;
+
+        element.textContent = message;
+        element.style.display = "block";
+        element.style.padding = "12px";
+        element.style.marginTop = "12px";
+        element.style.borderRadius = "8px";
+        element.style.fontWeight = "600";
+
+        if (type === "success") {
+            element.style.color = "#166534";
+            element.style.backgroundColor = "#dcfce7";
+        } else {
+            element.style.color = "#991b1b";
+            element.style.backgroundColor = "#fee2e2";
         }
+    }
 
-        // Date validation
-        if (machine.installationDate) {
 
-            const date = new Date(
-                machine.installationDate + "T12:00:00"
-            );
+    /* -------------------------------------------------
+       3. MACHINE TABLE
+    ------------------------------------------------- */
 
-            if (
-                isNaN(date.getTime()) ||
-                date.toLocaleDateString("en-CA") !== machine.installationDate
-            ) {
-                showError("installationDate",
-                    "Please enter a valid installation date.");
-                valid = false;
-            }
-            else if (machine.installationDate > getToday()) {
-                showError("installationDate",
-                    "Future installation dates are not allowed.");
-                valid = false;
-            }
-        }
+    const machineTable = document.getElementById("machineTable");
 
-        if (!valid) {
-            showMessage(
-                "Please correct the highlighted fields.",
-                "error"
-            );
-            return;
-        }
+    function displayMachines() {
+        if (!machineTable) return;
 
-        try {
+        const machines = getMachines();
+        machineTable.innerHTML = "";
 
-            // Read existing records
-            const machines = getMachines();
+        if (machines.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
 
-            // SAFE duplicate checking
-            const duplicate = machines.some(item => {
+            cell.colSpan = 3;
+            cell.textContent = "No machines registered yet.";
+            cell.style.textAlign = "center";
+            cell.style.padding = "20px";
 
-                if (!item || typeof item !== "object") {
-                    return false;
-                }
+            row.appendChild(cell);
+            machineTable.appendChild(row);
 
-                const existingId = String(item.machineId || "");
+        } else {
+            machines.forEach(function (machine) {
+                const row = document.createElement("tr");
 
-                return existingId.toLowerCase() ===
-                    machine.machineId.toLowerCase();
+                const idCell = document.createElement("td");
+                idCell.textContent = machine.machineId;
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = machine.machineName;
+
+                const statusCell = document.createElement("td");
+                statusCell.textContent = machine.machineStatus;
+
+                row.appendChild(idCell);
+                row.appendChild(nameCell);
+                row.appendChild(statusCell);
+
+                machineTable.appendChild(row);
             });
+        }
 
-            if (duplicate) {
+        updateMachineDropdown();
+        updateStatistics();
+    }
 
-                showError("machineId",
-                    "This Machine ID already exists.");
 
+    /* -------------------------------------------------
+       4. ADD MACHINE FROM ADMIN DASHBOARD
+    ------------------------------------------------- */
+
+    const machineForm = document.getElementById("machineForm");
+
+    if (machineForm) {
+
+        let messageElement = document.getElementById("adminMachineMessage");
+
+        if (!messageElement) {
+            messageElement = document.createElement("div");
+            messageElement.id = "adminMachineMessage";
+            messageElement.style.display = "none";
+            machineForm.insertAdjacentElement("afterend", messageElement);
+        }
+
+        machineForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const machineId = document.getElementById("machineId").value.trim();
+            const machineName = document.getElementById("machineName").value.trim();
+            const machineStatus = document.getElementById("machineStatus").value;
+
+            if (!machineId || !machineName) {
                 showMessage(
-                    "Machine ID already exists. Use another ID.",
+                    messageElement,
+                    "Please enter Machine ID and Machine Name.",
                     "error"
                 );
-
                 return;
             }
 
-            // Add new machine
-            machines.push(machine);
+            const machines = getMachines();
 
-            // Save records in Local Storage
-            localStorage.setItem(
-                "machines",
-                JSON.stringify(machines)
-            );
-
-            // Verify saved data
-            const savedMachines = getMachines();
-
-            const saved = savedMachines.some(item => {
-
-                if (!item || typeof item !== "object") {
-                    return false;
-                }
-
-                return String(item.machineId || "").toLowerCase() ===
-                    machine.machineId.toLowerCase();
+            const duplicate = machines.some(function (machine) {
+                return machine.machineId.toLowerCase() === machineId.toLowerCase();
             });
 
-            if (!saved) {
-                throw new Error("Machine saving verification failed.");
+            if (duplicate) {
+                showMessage(
+                    messageElement,
+                    "This Machine ID already exists. Please use another ID.",
+                    "error"
+                );
+                return;
             }
 
-            // Success
+            const newMachine = {
+                machineId: machineId,
+                machineName: machineName,
+                machineType: "Not specified",
+                department: "Not specified",
+                installationDate: "",
+                machineStatus: normalizeStatus(machineStatus)
+            };
+
+            machines.push(newMachine);
+            saveStorageData("machines", machines);
+
+            displayMachines();
+
+            machineForm.reset();
+
             showMessage(
-                "Machine added successfully! Machine ID: " +
-                machine.machineId,
+                messageElement,
+                "Machine added successfully!",
                 "success"
             );
+        });
+    }
 
-            // Reset form
-            form.reset();
 
-            dateField.max = getToday();
+    /* -------------------------------------------------
+       5. MACHINE DROPDOWN FOR WORK ASSIGNMENT
+    ------------------------------------------------- */
 
-            console.log("Machine saved successfully:", machine);
-            console.log("All machine records:", savedMachines);
+    const assignMachine = document.getElementById("assignMachine");
 
+    function updateMachineDropdown() {
+        if (!assignMachine) return;
+
+        const selectedValue = assignMachine.value;
+        const machines = getMachines();
+
+        assignMachine.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "Choose a machine";
+        assignMachine.appendChild(defaultOption);
+
+        machines.forEach(function (machine) {
+            const option = document.createElement("option");
+
+            option.value = machine.machineId;
+            option.textContent =
+                machine.machineId + " - " + machine.machineName;
+
+            assignMachine.appendChild(option);
+        });
+
+        if (machines.some(machine => machine.machineId === selectedValue)) {
+            assignMachine.value = selectedValue;
         }
-        catch (error) {
+    }
 
-            console.error("Machine saving error:", error);
+
+    /* -------------------------------------------------
+       6. ASSIGN WORK TO TECHNICIAN
+    ------------------------------------------------- */
+
+    const assignmentForm = document.getElementById("assignmentForm");
+    const assignmentTable = document.getElementById("assignmentTable");
+
+    function displayAssignments() {
+        if (!assignmentTable) return;
+
+        const assignments = getAssignments();
+
+        assignmentTable.innerHTML = "";
+
+        if (assignments.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.textContent = "No work assignments available.";
+            cell.style.textAlign = "center";
+            cell.style.padding = "20px";
+
+            row.appendChild(cell);
+            assignmentTable.appendChild(row);
+            updateStatistics();
+            return;
+        }
+
+        assignments.forEach(function (assignment) {
+            const row = document.createElement("tr");
+
+            const values = [
+                assignment.machineName ||
+                    assignment.machineId ||
+                    assignment.machine ||
+                    "Not specified",
+
+                assignment.technicianEmail ||
+                    assignment.technician ||
+                    "Not assigned",
+
+                assignment.workDescription ||
+                    assignment.description ||
+                    "Not specified",
+
+                assignment.priority || "Medium",
+
+                assignment.dueDate || "Not specified",
+
+                assignment.status || "Pending"
+            ];
+
+            values.forEach(function (value) {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            assignmentTable.appendChild(row);
+        });
+
+        updateStatistics();
+    }
+
+
+    if (assignmentForm) {
+
+        let assignmentMessage = document.getElementById("assignmentMessage");
+
+        if (!assignmentMessage) {
+            assignmentMessage = document.createElement("div");
+            assignmentMessage.id = "assignmentMessage";
+            assignmentMessage.style.display = "none";
+            assignmentForm.insertAdjacentElement("afterend", assignmentMessage);
+        }
+
+        assignmentForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const machineId = document.getElementById("assignMachine").value;
+            const technicianEmail = document.getElementById("technicianEmail").value;
+            const workDescription =
+                document.getElementById("workDescription").value.trim();
+            const priority = document.getElementById("priority").value;
+            const dueDate = document.getElementById("dueDate").value;
+
+            if (!machineId || !technicianEmail ||
+                !workDescription || !dueDate) {
+
+                showMessage(
+                    assignmentMessage,
+                    "Please fill in all work assignment details.",
+                    "error"
+                );
+                return;
+            }
+
+            const machines = getMachines();
+
+            const selectedMachine = machines.find(function (machine) {
+                return machine.machineId === machineId;
+            });
+
+            if (!selectedMachine) {
+                showMessage(
+                    assignmentMessage,
+                    "Please select a valid machine.",
+                    "error"
+                );
+                return;
+            }
+
+            const assignments = getAssignments();
+
+            const newAssignment = {
+                id: "TASK-" + Date.now(),
+                machineId: selectedMachine.machineId,
+                machineName: selectedMachine.machineName,
+                technicianEmail: technicianEmail,
+                workDescription: workDescription,
+                priority: priority,
+                dueDate: dueDate,
+                status: "Pending",
+                createdAt: new Date().toISOString()
+            };
+
+            assignments.push(newAssignment);
+
+            saveStorageData("assignments", assignments);
+
+            displayAssignments();
+
+            assignmentForm.reset();
 
             showMessage(
-                "Saving failed: " + error.message,
-                "error"
+                assignmentMessage,
+                "Work assigned successfully!",
+                "success"
             );
+        });
+    }
+
+
+    /* -------------------------------------------------
+       7. DASHBOARD STATISTICS
+    ------------------------------------------------- */
+
+    function updateStatistics() {
+        const machines = getMachines();
+        const assignments = getAssignments();
+
+        const totalMachines = document.getElementById("totalMachines");
+        const assignedTasks = document.getElementById("assignedTasks");
+        const completedTasks = document.getElementById("completedTasks");
+        const highPriority = document.getElementById("highPriority");
+        const maintenanceCount =
+            document.getElementById("machinesUnderMaintenance");
+
+        if (totalMachines) {
+            totalMachines.textContent = machines.length;
         }
 
-    });
+        if (assignedTasks) {
+            assignedTasks.textContent = assignments.length;
+        }
 
-    // Remove errors when fields change
-    fields.forEach(id => {
+        if (completedTasks) {
+            const completed = assignments.filter(function (task) {
+                return String(task.status || "").toLowerCase() === "completed";
+            }).length;
 
-        const input = document.getElementById(id);
+            completedTasks.textContent = completed;
+        }
 
-        ["input", "change"].forEach(eventName => {
+        if (highPriority) {
+            const high = assignments.filter(function (task) {
+                return String(task.priority || "").toLowerCase() === "high";
+            }).length;
 
-            input.addEventListener(eventName, function () {
+            highPriority.textContent = high;
+        }
 
-                input.classList.remove("input-error");
+        if (maintenanceCount) {
+            const maintenance = machines.filter(function (machine) {
+                return machine.machineStatus === "Maintenance";
+            }).length;
 
-                const error = document.getElementById(id + "Error");
+            maintenanceCount.textContent = maintenance;
+        }
 
-                if (error) {
-                    error.textContent = "";
-                }
+        const activeTechnicians =
+            document.getElementById("activeTechnicians");
+
+        const technicianSelect =
+            document.getElementById("technicianEmail");
+
+        if (activeTechnicians && technicianSelect) {
+            const count = Array.from(technicianSelect.options).filter(
+                option => option.value.trim() !== ""
+            ).length;
+
+            activeTechnicians.textContent = count;
+        }
+    }
+
+
+    /* -------------------------------------------------
+       8. SEARCH WORK ASSIGNMENTS
+    ------------------------------------------------- */
+
+    const searchWork = document.getElementById("searchWork");
+
+    if (searchWork && assignmentTable) {
+        searchWork.addEventListener("input", function () {
+            const searchValue = this.value.toLowerCase().trim();
+            const rows = assignmentTable.querySelectorAll("tr");
+
+            rows.forEach(function (row) {
+                const rowText = row.textContent.toLowerCase();
+
+                row.style.display =
+                    rowText.includes(searchValue) ? "" : "none";
             });
+        });
+    }
+
+
+    /* -------------------------------------------------
+       9. SIDEBAR ACTIVE LINK
+    ------------------------------------------------- */
+
+    const navLinks = document.querySelectorAll(".sidebar-nav .nav-link");
+
+    navLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (this.classList.contains("logout")) return;
+
+            navLinks.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            this.classList.add("active");
         });
     });
 
-    // Reset form
-    form.addEventListener("reset", function () {
 
-        setTimeout(function () {
-            clearErrors();
-            message.style.display = "none";
-        }, 0);
+    /* -------------------------------------------------
+       10. LOGOUT
+    ------------------------------------------------- */
 
+    const logoutLinks = document.querySelectorAll(".logout");
+
+    logoutLinks.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            event.preventDefault();
+
+            // Remove login/session information only.
+            sessionStorage.removeItem("currentUser");
+            localStorage.removeItem("currentUser");
+
+            window.location.href = "index.html";
+        });
     });
+
+
+    /* -------------------------------------------------
+       11. INITIALIZE ADMIN DASHBOARD
+    ------------------------------------------------- */
+
+    displayMachines();
+    displayAssignments();
+    updateMachineDropdown();
+    updateStatistics();
 
 });

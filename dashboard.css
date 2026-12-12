@@ -53,13 +53,12 @@ body {
     justify-content: center;
     align-items: center;
     font-size: 21px;
-    color: #ffffff;
+    color: white;
 }
 
 .brand h2 {
     font-size: 19px;
     font-weight: 800;
-    letter-spacing: -0.5px;
 }
 
 .brand span {
@@ -177,7 +176,7 @@ body {
 .topbar-right {
     display: flex;
     align-items: center;
-    gap: 23px;
+    gap: 20px;
 }
 
 .plant-info {
@@ -194,7 +193,7 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #ffffff;
+    background: white;
     padding: 9px 13px;
     border: 1px solid #e7eee8;
     border-radius: 10px;
@@ -219,6 +218,135 @@ body {
 .admin-profile small {
     color: #8a9b90;
     font-size: 10px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-wrapper {
+    position: relative;
+}
+
+.notification-btn {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e5ece6;
+    background: white;
+    border-radius: 10px;
+    color: #286b40;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.notification-btn:hover {
+    background: #eaf5ec;
+}
+
+.notification-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    background: #e05245;
+    color: white;
+    border: 2px solid white;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.notification-panel {
+    display: none;
+    position: absolute;
+    top: 52px;
+    right: 0;
+    width: 330px;
+    max-width: calc(100vw - 30px);
+    background: white;
+    border: 1px solid #e5ece6;
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.13);
+    z-index: 100;
+    overflow: hidden;
+}
+
+.notification-panel.show {
+    display: block;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.notification-header h3 {
+    font-size: 14px;
+    color: #244a34;
+}
+
+.notification-header button {
+    background: none;
+    border: none;
+    color: #398653;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f3f0;
+}
+
+.notification-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: #fff0dc;
+    color: #d78a32;
+}
+
+.notification-icon.danger {
+    background: #ffe8e5;
+    color: #d45d52;
+}
+
+.notification-item strong {
+    display: block;
+    font-size: 11px;
+    color: #344e3b;
+    margin-bottom: 4px;
+}
+
+.notification-item p {
+    font-size: 10px;
+    color: #87958b;
+    line-height: 1.5;
+}
+
+.empty-notification {
+    padding: 25px;
+    text-align: center;
+    color: #89978d;
+    font-size: 12px;
 }
 
 /* WELCOME */
@@ -256,7 +384,7 @@ body {
 .today-date {
     color: #4d765b;
     font-size: 12px;
-    background: #ffffff;
+    background: white;
     border-radius: 8px;
     padding: 12px 15px;
 }
@@ -279,7 +407,7 @@ body {
     align-items: center;
     gap: 14px;
     padding: 21px 17px;
-    background: #ffffff;
+    background: white;
     border: 1px solid #e8eee9;
     border-radius: 12px;
     box-shadow: 0 4px 14px rgba(30, 70, 40, 0.035);
@@ -334,7 +462,7 @@ body {
 /* CONTENT CARDS */
 
 .content-card {
-    background: #ffffff;
+    background: white;
     border: 1px solid #e7eee8;
     border-radius: 14px;
     padding: 25px;
@@ -373,7 +501,7 @@ body {
     font-size: 21px;
 }
 
-/* FORM ELEMENTS */
+/* FORMS */
 
 .machine-form,
 .assign-form {
@@ -408,7 +536,7 @@ body {
     border: 1px solid #dce7de;
     border-radius: 8px;
     outline: none;
-    background: #ffffff;
+    background: white;
     color: #354c3b;
     font-family: inherit;
     font-size: 12px;
@@ -432,17 +560,13 @@ body {
     color: #a6b2a9;
 }
 
-.machine-form button {
-    align-self: end;
-}
-
 .primary-btn,
 .assign-btn {
     border: none;
     border-radius: 8px;
     padding: 13px 20px;
     background: #398653;
-    color: #ffffff;
+    color: white;
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
@@ -461,7 +585,11 @@ body {
     margin-right: 7px;
 }
 
-/* ASSIGN WORK SECTION */
+.machine-form button {
+    align-self: end;
+}
+
+/* ASSIGN WORK */
 
 .assign-section {
     background: #edf7ef;
@@ -479,7 +607,7 @@ body {
 }
 
 .assign-icon {
-    background: #ffffff;
+    background: white;
     border: 1px solid #dcebdd;
     width: 53px;
     height: 53px;
@@ -565,6 +693,31 @@ td {
     border-color: #398653;
 }
 
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #e3f3e7;
+    color: #398653;
+}
+
+.status-badge.maintenance {
+    background: #fff0dc;
+    color: #c27b26;
+}
+
+.status-badge.breakdown {
+    background: #ffe8e5;
+    color: #d45d52;
+}
+
+.status-badge.completed {
+    background: #e5efff;
+    color: #4779c7;
+}
+
 /* FOOTER */
 
 .footer {
@@ -601,8 +754,7 @@ td {
     .brand > div:last-child,
     .sidebar-heading,
     .nav-link span,
-    .system-status,
-    .sidebar-bottom .nav-link span {
+    .system-status {
         display: none;
     }
 
@@ -667,6 +819,7 @@ td {
 
     .section-heading {
         align-items: flex-start;
+        flex-wrap: wrap;
     }
 
     .section-heading h2 {
@@ -679,6 +832,11 @@ td {
     }
 
     .search-input {
-        max-width: 145px;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .notification-panel {
+        right: -90px;
     }
 }
