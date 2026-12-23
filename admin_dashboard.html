@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MaintainIQ - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="admin_dashboard.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- BRAND -->
+        <div class="brand">
+
+            <div class="brand-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+
+            <div>
+                <h2>MaintainIQ</h2>
+                <span>PLANT OPERATIONS</span>
+            </div>
+
+        </div>
+
+
+        <!-- WORKSPACE -->
+        <div class="menu-heading">WORKSPACE</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="dashboard.html" class="menu-item active">
+                <i class="fa-solid fa-grip"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machine_history.html" class="menu-item">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Maintenance History</span>
+            </a>
+
+            <a href="machines.html" class="menu-item">
+                <i class="fa-solid fa-gears"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="add_machine.html" class="menu-item">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Machine</span>
+            </a>
+
+            <a href="work_orders.html" class="menu-item">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Work Orders</span>
+            </a>
+
+            <a href="technician.html" class="menu-item">
+                <i class="fa-solid fa-users"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a href="costs_reports.html" class="menu-item">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Costs & Reports</span>
+            </a>
+
+        </nav>
+
+
+        <!-- SYSTEM STATUS -->
+        <div class="system-status">
+
+            <h4>SYSTEM STATUS</h4>
+
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                All systems operational
+            </div>
+
+            <div class="status-version">
+                MaintainIQ v1.0
+            </div>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+        <a href="login.html" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Dashboard Overview</h2>
+                <p>Welcome to MaintainIQ Admin Panel</p>
+            </div>
+
+            <div class="admin-profile">
+                <i class="fa-solid fa-user-shield"></i>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <span>System Admin</span>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-industry"></i>
+                </div>
+
+                <p>Total Machines</p>
+                <h2 id="totalMachines">124</h2>
+                <span>Registered machines</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <p>Operational</p>
+                <h2 id="operationalMachines">96</h2>
+                <span>Running machines</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <p>Under Maintenance</p>
+                <h2 id="maintenanceMachines">18</h2>
+                <span>Machines requiring service</span>
+            </div>
+
+
+            <div class="stat-card">
+                <div class="stat-icon red">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+
+                <p>Pending Requests</p>
+                <h2 id="pendingRequests">10</h2>
+                <span>Requests awaiting action</span>
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-section">
+
+            <h2>Quick Actions</h2>
+
+            <div class="quick-actions">
+
+                <a href="add_machine.html">
+                    <i class="fa-solid fa-plus"></i>
+                    Add New Machine
+                </a>
+
+                <a href="work_orders.html">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    Create Work Order
+                </a>
+
+                <a href="technician.html">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Manage Technicians
+                </a>
+
+                <a href="costs_reports.html">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    View Reports
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ACTIVITY -->
+        <section class="activity-section">
+
+            <h2>Recent Maintenance Activity</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Machine ID</th>
+                            <th>Machine Name</th>
+                            <th>Issue</th>
+                            <th>Technician</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>MCH001</td>
+                            <td>CNC Machine</td>
+                            <td>Motor Repair</td>
+                            <td>Rahul</td>
+                            <td><span class="pending">Pending</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH002</td>
+                            <td>Hydraulic Press</td>
+                            <td>Oil Leakage</td>
+                            <td>Amit</td>
+                            <td><span class="completed">Completed</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH003</td>
+                            <td>Conveyor Belt</td>
+                            <td>Belt Replacement</td>
+                            <td>Vikas</td>
+                            <td><span class="progress">In Progress</span></td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
