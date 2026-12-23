@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,28 +7,25 @@
 
     <title>MaintainIQ - Technician Login</title>
 
-    <link rel="stylesheet" href="technician_login.css">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='technician_login.css') }}">
 </head>
 
 <body>
 
     <div class="login-container">
 
-        <!-- BACK BUTTON -->
-        <a href="login.html" class="back-link">
+        <a href="{{ url_for('login') }}" class="back-link">
             ← Back to role selection
         </a>
 
-        <!-- LOGIN CARD -->
         <div class="login-box">
 
-            <!-- BRAND -->
             <div class="brand">
                 <span class="brand-icon">⚙</span>
                 <h1>MaintainIQ</h1>
             </div>
 
-            <!-- HEADING -->
             <div class="heading">
                 <h2>Technician Login</h2>
 
@@ -39,14 +35,11 @@
                 </p>
             </div>
 
-            <!-- LOGIN FORM -->
             <form id="technicianLoginForm"
                   method="POST"
-                  action="technician_login">
+                  action="{{ url_for('technician_login') }}">
 
-                <!-- EMAIL -->
                 <div class="form-group">
-
                     <label for="email">
                         Email Address
                         <span class="required">*</span>
@@ -59,19 +52,15 @@
                         placeholder="Enter technician email"
                         required
                     >
-
                 </div>
 
-                <!-- PASSWORD -->
                 <div class="form-group">
-
                     <label for="password">
                         Password
                         <span class="required">*</span>
                     </label>
 
                     <div class="password-wrapper">
-
                         <input
                             type="password"
                             id="password"
@@ -87,14 +76,10 @@
                             aria-label="Show password">
                             👁
                         </button>
-
                     </div>
-
                 </div>
 
-                <!-- REMEMBER ME -->
                 <div class="remember">
-
                     <input
                         type="checkbox"
                         id="remember"
@@ -104,21 +89,21 @@
                     <label for="remember">
                         Keep me signed in on this device
                     </label>
-
                 </div>
 
-                <!-- LOGIN BUTTON -->
                 <button type="submit" class="login-button">
-
                     <span>Sign in as Technician</span>
                     <span class="arrow">→</span>
-
                 </button>
 
-                <!-- MESSAGE -->
-                <p id="message"></p>
+                <p id="message">
+                    {% with messages = get_flashed_messages(category_filter=['error']) %}
+                        {% for message in messages %}
+                            {{ message }}
+                        {% endfor %}
+                    {% endwith %}
+                </p>
 
-                <!-- SECURITY -->
                 <div class="security-text">
                     🔒 Protected with secure authentication
                 </div>
@@ -127,14 +112,13 @@
 
         </div>
 
-        <!-- FOOTER -->
         <div class="footer">
             © 2026 MaintainIQ · Industrial Asset Management
         </div>
 
     </div>
 
-    <script src="technician_login.js"></script>
+    <script src="{{ url_for('static', filename='technician_login.js') }}"></script>
 
 </body>
 </html>
