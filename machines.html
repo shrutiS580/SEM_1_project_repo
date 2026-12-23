@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MaintainIQ - Machines</title>
+
+    <link rel="stylesheet" href="machines.css">
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+
+            <div>
+                <h2>MaintainIQ</h2>
+                <span>PLANT OPERATIONS</span>
+            </div>
+        </div>
+
+        <div class="menu-heading">WORKSPACE</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="admin_dashboard.html" class="menu-item">
+                <i class="fa-solid fa-grip"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="machine_history.html" class="menu-item">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Maintenance History</span>
+            </a>
+
+            <a href="machines.html" class="menu-item active">
+                <i class="fa-solid fa-gears"></i>
+                <span>Machines</span>
+            </a>
+
+            <a href="add_machine.html" class="menu-item">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Add Machine</span>
+            </a>
+
+            <a href="work_orders.html" class="menu-item">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Work Orders</span>
+            </a>
+
+            <a href="technician.html" class="menu-item">
+                <i class="fa-solid fa-users"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a href="costs_reports.html" class="menu-item">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Costs & Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="system-status">
+            <h4>SYSTEM STATUS</h4>
+
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                All systems operational
+            </div>
+
+            <div class="status-version">
+                MaintainIQ v1.0
+            </div>
+        </div>
+
+        <a href="login.html" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Machines</h1>
+                <p>Manage and monitor all industrial machines.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <div class="admin-profile">
+                    <i class="fa-solid fa-user-shield"></i>
+
+                    <div>
+                        <strong>Administrator</strong>
+                        <span>System Admin</span>
+                    </div>
+                </div>
+
+                <a href="add_machine.html" class="add-machine-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add New Machine
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="machine-stats">
+
+            <div class="machine-card">
+                <div class="machine-icon blue">
+                    <i class="fa-solid fa-industry"></i>
+                </div>
+
+                <p>Total Machines</p>
+                <h2 id="totalMachines">6</h2>
+                <span>Registered equipment</span>
+            </div>
+
+            <div class="machine-card">
+                <div class="machine-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <p>Operational</p>
+                <h2 id="operationalMachines">3</h2>
+                <span>Currently running</span>
+            </div>
+
+            <div class="machine-card">
+                <div class="machine-icon orange">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <p>Under Maintenance</p>
+                <h2 id="maintenanceMachines">2</h2>
+                <span>Service required</span>
+            </div>
+
+            <div class="machine-card">
+                <div class="machine-icon red">
+                    <i class="fa-solid fa-circle-pause"></i>
+                </div>
+
+                <p>Inactive</p>
+                <h2 id="inactiveMachines">1</h2>
+                <span>Currently inactive</span>
+            </div>
+
+        </section>
+
+
+        <!-- MACHINE LIST -->
+        <section class="machine-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Machine Inventory</h2>
+                    <p>View and manage your registered machines.</p>
+                </div>
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+            <div class="filter-container">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search machine ID or name...">
+                </div>
+
+                <select id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="Operational">Operational</option>
+                    <option value="Under Maintenance">Under Maintenance</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+
+                <button type="button" id="resetBtn" class="reset-btn">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </button>
+
+            </div>
+
+
+            <!-- TABLE -->
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Machine ID</th>
+                            <th>Machine Name</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Installation Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="machineTable">
+
+                        <tr>
+                            <td>MCH001</td>
+                            <td>CNC Machine</td>
+                            <td>Production</td>
+                            <td>Plant A</td>
+                            <td>2024-01-15</td>
+                            <td><span class="operational">Operational</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH001">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH001">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH001">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH002</td>
+                            <td>Hydraulic Press</td>
+                            <td>Hydraulic</td>
+                            <td>Plant B</td>
+                            <td>2023-08-20</td>
+                            <td><span class="maintenance">Under Maintenance</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH002">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH002">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH002">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH003</td>
+                            <td>Conveyor Belt</td>
+                            <td>Material Handling</td>
+                            <td>Plant A</td>
+                            <td>2023-11-10</td>
+                            <td><span class="operational">Operational</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH003">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH003">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH003">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH004</td>
+                            <td>Generator</td>
+                            <td>Power Equipment</td>
+                            <td>Plant C</td>
+                            <td>2022-06-05</td>
+                            <td><span class="inactive">Inactive</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH004">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH004">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH004">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH005</td>
+                            <td>Air Compressor</td>
+                            <td>Air System</td>
+                            <td>Plant B</td>
+                            <td>2024-03-12</td>
+                            <td><span class="operational">Operational</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH005">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH005">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH005">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>MCH006</td>
+                            <td>Industrial Pump</td>
+                            <td>Fluid Equipment</td>
+                            <td>Plant C</td>
+                            <td>2023-04-18</td>
+                            <td><span class="maintenance">Under Maintenance</span></td>
+                            <td>
+                                <button class="view-btn" data-id="MCH006">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="edit-btn" data-id="MCH006">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="delete-btn" data-id="MCH006">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+                <p id="noRecords" class="no-records">
+                    No machines found.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MACHINE DETAILS MODAL -->
+        <div class="modal" id="machineModal">
+
+            <div class="modal-content">
+
+                <button class="close-btn" id="closeModal">&times;</button>
+
+                <h2 id="modalTitle">Machine Details</h2>
+
+                <div id="modalDetails"></div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="machines.js"></script>
+
+</body>
+</html>
