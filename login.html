@@ -1,12 +1,16 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MaintainIQ - Login</title>
+
     <link rel="stylesheet" href="login.css">
 </head>
+
 <body>
 
 <div class="login-wrapper">
@@ -14,20 +18,27 @@
     <!-- LEFT PANEL -->
     <section class="left-panel">
 
+        <!-- BRAND -->
         <div class="brand">
-            <div class="brand-icon">⌁</div>
+
+            <div class="brand-icon">⚙</div>
+
             <div>
                 <h2>MaintainIQ</h2>
                 <span>PLANT OPERATIONS</span>
             </div>
+
         </div>
 
+        <!-- TAG -->
         <div class="maintenance-tag">
             <span></span>
             INTELLIGENT MAINTENANCE
         </div>
 
+        <!-- HERO TEXT -->
         <div class="hero-text">
+
             <h1>
                 Keep every<br>
                 machine<br>
@@ -35,11 +46,13 @@
             </h1>
 
             <p>
-                One secure workspace for your machines, maintenance requests,
-                technicians, repair costs, and complete service history.
+                One secure workspace for machines, maintenance requests,
+                technicians and service history.
             </p>
+
         </div>
 
+        <!-- STATISTICS -->
         <div class="statistics">
 
             <div class="stat-box">
@@ -59,8 +72,9 @@
 
         </div>
 
+        <!-- FOOTER -->
         <div class="footer-text">
-            © 2025 MaintainIQ · Industrial Asset Management
+            © 2026 MaintainIQ · Industrial Asset Management
         </div>
 
     </section>
@@ -71,124 +85,65 @@
 
         <div class="login-content">
 
+            <!-- HEADING ON TOP -->
             <div class="heading">
-                <span>SECURE ACCESS PORTAL</span>
-                <h1>Welcome back</h1>
-                <p>Select your workspace role and sign in to continue.</p>
+
+                <h1>Welcome Back!</h1>
+
+                <p>
+                    Select your workspace role to continue.
+                </p>
+
             </div>
 
 
             <!-- ROLE SELECTION -->
             <div class="role-selection">
 
-                <button type="button"
-                        class="role-card selected"
-                        data-role="admin">
 
-                    <div class="role-icon">⚙</div>
+                <!-- ADMINISTRATOR CARD -->
+                <a href="admin_login.html" class="role-card">
+
+                    <div class="role-icon">
+                        ⚙
+                    </div>
 
                     <div class="role-info">
+
                         <h3>Administrator</h3>
-                        <p>Full system access..........</p>
+
+                        <p>Full system access</p>
+
                     </div>
 
-                    <div class="radio-circle"></div>
+                    <div class="continue-text">
+                        Continue as Admin →
+                    </div>
 
-                </button>
+                </a>
 
 
-                <button type="button"
-                        class="role-card"
-                        data-role="technician">
+                <!-- TECHNICIAN CARD -->
+                <a href="technician_login.html" class="role-card">
 
-                    <div class="role-icon">♙</div>
+                    <div class="role-icon">
+                        ♙
+                    </div>
 
                     <div class="role-info">
+
                         <h3>Technician</h3>
-                        <p>Assigned work orders</p>
-                    </div>
 
-                    <div class="radio-circle"></div>
-
-                </button>
-
-            </div>
-
-
-            <!-- LOGIN FORM -->
-            <div class="form-card">
-
-                <form id="loginForm">
-
-                    <input type="hidden" id="role" value="admin">
-
-                    <div class="form-group">
-
-                        <label for="email">Email address</label>
-
-                        <div class="input-box">
-                            <span class="input-icon">♙</span>
-
-                            <input
-                                type="email"
-                                id="email"
-                                placeholder="Enter your email"
-                                required>
-                        </div>
+                        <p>Manage assigned work orders</p>
 
                     </div>
 
-
-                    <div class="form-group">
-
-                        <div class="password-heading">
-                            <label for="password">Password</label>
-                            <a href="#" id="forgotPassword">
-                                Forgot password?
-                            </a>
-                        </div>
-
-                        <div class="input-box">
-
-                            <span class="input-icon">♙</span>
-
-                            <input
-                                type="password"
-                                id="password"
-                                placeholder="Enter your password"
-                                required>
-
-                            <button type="button"
-                                    class="show-password"
-                                    id="showPassword">
-                                SHOW
-                            </button>
-
-                        </div>
-
+                    <div class="continue-text">
+                        Continue as Technician →
                     </div>
 
+                </a>
 
-                    <div class="remember">
-                        <input type="checkbox" id="remember" checked>
-                        <label for="remember">
-                            Keep me signed in on this device
-                        </label>
-                    </div>
-
-
-                    <button type="submit" class="login-button" id="loginButton">
-                        <span id="buttonText">Sign in as Administrator</span>
-                        <span class="arrow">›</span>
-                    </button>
-
-                    <p id="message"></p>
-
-                    <div class="security-text">
-                        ♙ &nbsp; Protected with enterprise-grade security
-                    </div>
-
-                </form>
 
             </div>
 
@@ -197,8 +152,6 @@
     </section>
 
 </div>
-
-<script src="login.js"></script>
 
 </body>
 </html>

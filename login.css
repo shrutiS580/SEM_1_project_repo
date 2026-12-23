@@ -1,15 +1,22 @@
 
+/* ==================================
+   MAINTAINIQ LOGIN PAGE
+================================== */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Segoe UI', Arial, sans-serif;
 }
 
 body {
-    background: #f3f5f0;
-    color: #112f27;
+    min-height: 100vh;
+    background: #f4f6fb;
 }
+
+
+/* MAIN WRAPPER */
 
 .login-wrapper {
     display: flex;
@@ -17,473 +24,357 @@ body {
     width: 100%;
 }
 
-/* LEFT PANEL */
+
+/* ==================================
+   LEFT PANEL
+================================== */
 
 .left-panel {
-    width: 46%;
+    width: 50%;
     min-height: 100vh;
-    background: #0d3026;
+
+    background: linear-gradient(
+        145deg,
+        #102b46,
+        #1b4164
+    );
+
     color: white;
-    padding: 55px 6% 30px;
+
+    padding: 60px 70px;
+
     display: flex;
     flex-direction: column;
+
     position: relative;
     overflow: hidden;
 }
 
-.left-panel::before {
-    content: "";
-    position: absolute;
-    width: 240px;
-    height: 240px;
-    border: 1px solid rgba(190, 237, 65, 0.12);
-    border-radius: 50%;
-    top: 35%;
-    right: -25px;
-}
+
+/* BACKGROUND CIRCLE */
 
 .left-panel::after {
     content: "";
+
     position: absolute;
-    width: 450px;
-    height: 450px;
-    border: 75px solid rgba(255, 255, 255, 0.025);
+
+    width: 420px;
+    height: 420px;
+
+    border: 1px solid rgba(255,255,255,0.07);
     border-radius: 50%;
-    bottom: -300px;
-    right: -220px;
+
+    right: -180px;
+    top: 45%;
+
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,0.025),
+        0 0 0 70px rgba(255,255,255,0.02);
 }
+
 
 /* BRAND */
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 13px;
-    position: relative;
-    z-index: 1;
+    gap: 12px;
 }
 
 .brand-icon {
-    width: 48px;
-    height: 48px;
-    background: #c2f34a;
-    color: #123c2e;
-    border-radius: 13px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 32px;
-    font-weight: bold;
+    font-size: 30px;
 }
 
 .brand h2 {
-    font-size: 21px;
-    margin-bottom: 5px;
+    font-size: 27px;
+    font-weight: 700;
 }
 
 .brand span {
-    color: #8eaaa0;
     font-size: 10px;
     letter-spacing: 2px;
+    color: #b9c9d9;
 }
 
-/* TAG */
+
+/* MAINTENANCE TAG */
 
 .maintenance-tag {
     display: flex;
     align-items: center;
-    gap: 9px;
-    width: fit-content;
-    padding: 10px 15px;
-    border: 1px solid rgba(194, 243, 74, 0.25);
-    background: rgba(194, 243, 74, 0.10);
-    color: #c2f34a;
-    border-radius: 25px;
-    font-size: 11px;
-    font-weight: bold;
+    gap: 10px;
+
+    margin-top: 75px;
+
+    font-size: 13px;
     letter-spacing: 1px;
-    margin-top: 65px;
-    position: relative;
-    z-index: 1;
+    color: #d1dfed;
 }
 
 .maintenance-tag span {
-    height: 7px;
-    width: 7px;
-    background: #c2f34a;
+    width: 8px;
+    height: 8px;
+
     border-radius: 50%;
+
+    background: #43d7a1;
 }
 
-/* HERO */
+
+/* HERO TEXT */
 
 .hero-text {
-    margin-top: 28px;
-    position: relative;
+    margin-top: 75px;
+    max-width: 550px;
     z-index: 1;
 }
 
 .hero-text h1 {
-    font-size: clamp(38px, 3.7vw, 58px);
-    line-height: 1.13;
-    letter-spacing: -2px;
-    font-weight: 750;
+    font-size: 38px;
+    line-height: 1.4;
+    font-weight: 700;
 }
 
 .hero-text h1 span {
-    color: #c2f34a;
+    color: #7bc4ff;
 }
 
 .hero-text p {
-    color: #c4d4ce;
-    font-size: 15px;
-    line-height: 2;
-    margin-top: 30px;
-    max-width: 500px;
+    margin-top: 65px;
+
+    font-size: 16px;
+    line-height: 1.6;
+
+    color: #d0deeb;
+    max-width: 550px;
 }
+
 
 /* STATISTICS */
 
 .statistics {
     display: flex;
-    gap: 13px;
-    margin-top: 42px;
-    position: relative;
-    z-index: 1;
-}
+    gap: 55px;
 
-.stat-box {
-    flex: 1;
-    padding: 20px 15px;
-    border: 1px solid rgba(255,255,255,0.10);
-    background: rgba(255,255,255,0.055);
-    border-radius: 13px;
+    margin-top: auto;
+    padding-top: 55px;
+
+    z-index: 1;
 }
 
 .stat-box h2 {
-    font-size: 22px;
-    margin-bottom: 9px;
+    font-size: 25px;
+    margin-bottom: 6px;
 }
 
 .stat-box p {
-    color: #8eaaa0;
-    font-size: 9px;
-    letter-spacing: 1px;
+    font-size: 13px;
+    color: #d1dfed;
 }
 
-/* FOOTER */
+
+/* LEFT FOOTER */
 
 .footer-text {
-    color: #79988c;
-    font-size: 10px;
-    margin-top: auto;
-    padding-top: 40px;
-    position: relative;
-    z-index: 1;
+    margin-top: 55px;
+
+    font-size: 11px;
+    color: #a8bed2;
 }
 
-/* RIGHT PANEL */
+
+/* ==================================
+   RIGHT PANEL
+================================== */
 
 .right-panel {
-    width: 54%;
+    width: 50%;
     min-height: 100vh;
-    background: #f3f5f0;
+
+    background: #f7f8fc;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 45px 35px;
-    position: relative;
-    overflow: hidden;
+
+    padding: 60px;
 }
 
-.right-panel::before {
-    content: "";
-    position: absolute;
-    width: 520px;
-    height: 520px;
-    background: #e8eedc;
-    border-radius: 50%;
-    top: -190px;
-    right: -170px;
-}
+
+/* RIGHT CONTENT */
 
 .login-content {
     width: 100%;
-    max-width: 495px;
-    position: relative;
-    z-index: 1;
+    max-width: 650px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: stretch;
+    gap: 40px;
 }
 
-/* HEADING */
+
+/* ==================================
+   WELCOME HEADING
+================================== */
 
 .heading {
-    margin-bottom: 32px;
-}
-
-.heading span {
-    color: #397968;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 2px;
+    width: 100%;
+    text-align: left;
 }
 
 .heading h1 {
-    font-size: 34px;
-    color: #142f27;
-    margin-top: 17px;
+    font-size: 38px;
+    color: #183a59;
+
     margin-bottom: 12px;
+    font-weight: 700;
 }
 
 .heading p {
-    color: #718079;
-    font-size: 14px;
+    font-size: 16px;
+    color: #718096;
     line-height: 1.6;
 }
 
-/* ROLE SELECTION */
+
+/* ==================================
+   ROLE SELECTION
+================================== */
 
 .role-selection {
-    display: flex;
-    gap: 13px;
-    margin-bottom: 25px;
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
 }
+
+
+/* ROLE CARD */
 
 .role-card {
-    flex: 1;
-    min-width: 0;
+    min-height: 220px;
+
+    padding: 25px;
+
     display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 14px 12px;
-    border: 1px solid #dce3dd;
-    background: rgba(255,255,255,0.65);
-    border-radius: 14px;
-    cursor: pointer;
-    text-align: left;
-    transition: 0.2s;
-    color: inherit;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 17px;
+
+    background: white;
+
+    border: 1px solid #e0e6ed;
+    border-radius: 16px;
+
+    text-decoration: none;
+    color: #183a59;
+
+    transition: all 0.3s ease;
 }
+
+
+/* CARD HOVER */
 
 .role-card:hover {
-    border-color: #397968;
+    border-color: #2584d8;
+
+    transform: translateY(-5px);
+
+    box-shadow: 0 12px 25px rgba(0,0,0,0.07);
 }
 
-.role-card.selected {
-    border: 1px solid #397968;
-    background: #edf4ef;
-}
+
+/* ROLE ICON */
 
 .role-icon {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 10px;
-    background: #e9efeb;
+    width: 48px;
+    height: 48px;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 20px;
-    color: #285b49;
+
+    background: #eaf3ff;
+
+    color: #2584d8;
+
+    border-radius: 12px;
+
+    font-size: 25px;
 }
 
+
+/* ROLE INFORMATION */
+
 .role-info h3 {
-    font-size: 13px;
-    color: #18382e;
-    margin-bottom: 5px;
+    font-size: 18px;
+    margin-bottom: 9px;
+    color: #183a59;
 }
 
 .role-info p {
-    font-size: 10px;
-    color: #819087;
-}
-
-.radio-circle {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-    border: 1px solid #b7c6bc;
-    border-radius: 50%;
-    margin-left: auto;
-    position: relative;
-}
-
-.role-card.selected .radio-circle {
-    border: 1px solid #286b55;
-}
-
-.role-card.selected .radio-circle::after {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: #286b55;
-    border-radius: 50%;
-    top: 3px;
-    left: 3px;
-}
-
-/* FORM CARD */
-
-.form-card {
-    background: white;
-    padding: 32px 30px;
-    border: 1px solid #e0e6e0;
-    border-radius: 18px;
-    box-shadow: 0 20px 45px rgba(20, 48, 38, 0.07);
-}
-
-.form-group {
-    margin-bottom: 24px;
-}
-
-.form-group label {
-    display: block;
-    color: #233d34;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 11px;
-}
-
-.input-box {
-    display: flex;
-    align-items: center;
-    height: 50px;
-    border: 1px solid #dce4dd;
-    border-radius: 10px;
-    padding: 0 14px;
-    background: #fcfdfb;
-}
-
-.input-box:focus-within {
-    border-color: #397968;
-}
-
-.input-icon {
-    color: #81968b;
-    font-size: 19px;
-    margin-right: 12px;
-}
-
-.input-box input {
-    flex: 1;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: #243e34;
-    font-size: 12px;
-}
-
-.password-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.password-heading a {
-    text-decoration: none;
-    font-size: 10px;
-    font-weight: bold;
-    color: #27745e;
-}
-
-.show-password {
-    background: none;
-    border: none;
-    color: #54786a;
-    font-size: 9px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-/* REMEMBER */
-
-.remember {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: -7px 0 25px;
-}
-
-.remember input {
-    accent-color: #174638;
-    width: 15px;
-    height: 15px;
-}
-
-.remember label {
-    font-size: 11px;
-    color: #697a71;
-    cursor: pointer;
-}
-
-/* LOGIN BUTTON */
-
-.login-button {
-    width: 100%;
-    min-height: 53px;
-    background: #153d31;
-    color: white;
-    border: none;
-    border-radius: 10px;
     font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 8px 18px rgba(20, 61, 49, 0.15);
-    transition: 0.2s;
+    line-height: 1.5;
+    color: #8793a2;
 }
 
-.login-button:hover {
-    background: #245c49;
-    transform: translateY(-2px);
+
+/* CONTINUE TEXT */
+
+.continue-text {
+    color: #2584d8;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    margin-top: auto;
 }
 
-.login-button:disabled {
-    opacity: 0.65;
-    cursor: wait;
-    transform: none;
-}
 
-.arrow {
-    font-size: 23px;
-}
+/* ==================================
+   RESPONSIVE DESIGN
+================================== */
 
-#message {
-    text-align: center;
-    font-size: 12px;
-    margin-top: 12px;
-    color: #c0392b;
-}
+@media (max-width: 1000px) {
 
-.security-text {
-    text-align: center;
-    color: #94a49b;
-    font-size: 10px;
-    margin-top: 23px;
-}
-
-/* RESPONSIVE */
-
-@media(max-width: 950px) {
     .left-panel {
-        padding-left: 5%;
-        padding-right: 5%;
+        padding: 45px 35px;
+    }
+
+    .right-panel {
+        padding: 35px;
+    }
+
+    .statistics {
+        gap: 25px;
     }
 
     .hero-text h1 {
-        font-size: 40px;
+        font-size: 32px;
+    }
+
+    .heading h1 {
+        font-size: 32px;
+    }
+
+    .role-selection {
+        gap: 12px;
     }
 
     .role-card {
-        gap: 7px;
-        padding: 12px 8px;
+        padding: 18px;
     }
+
 }
 
-@media(max-width: 700px) {
+
+@media (max-width: 700px) {
+
     .login-wrapper {
         flex-direction: column;
     }
@@ -491,23 +382,29 @@ body {
     .left-panel,
     .right-panel {
         width: 100%;
+        min-height: auto;
     }
 
     .left-panel {
-        min-height: auto;
         padding: 35px 25px;
     }
 
     .maintenance-tag {
-        margin-top: 35px;
+        margin-top: 40px;
     }
 
-    .hero-text h1 {
-        font-size: 38px;
+    .hero-text {
+        margin-top: 40px;
+    }
+
+    .hero-text p {
+        margin-top: 25px;
     }
 
     .statistics {
-        margin-top: 30px;
+        margin-top: 40px;
+        padding-top: 0;
+        flex-wrap: wrap;
     }
 
     .footer-text {
@@ -515,24 +412,32 @@ body {
     }
 
     .right-panel {
-        padding: 40px 20px;
+        padding: 45px 25px;
     }
+
+    .login-content {
+        gap: 30px;
+    }
+
 }
 
-@media(max-width: 420px) {
+
+@media (max-width: 450px) {
+
     .role-selection {
-        flex-direction: column;
+        grid-template-columns: 1fr;
     }
 
-    .form-card {
-        padding: 25px 18px;
+    .role-card {
+        min-height: 180px;
     }
 
-    .stat-box {
-        padding: 15px 10px;
+    .heading h1 {
+        font-size: 29px;
     }
 
-    .stat-box h2 {
-        font-size: 18px;
+    .hero-text h1 {
+        font-size: 30px;
     }
+
 }

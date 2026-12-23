@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MaintainIQ - Technician Login</title>
+
+    <link rel="stylesheet" href="technician_login.css">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- BACK BUTTON -->
+        <a href="login.html" class="back-link">
+            ← Back to role selection
+        </a>
+
+        <!-- LOGIN CARD -->
+        <div class="login-box">
+
+            <!-- BRAND -->
+            <div class="brand">
+                <span class="brand-icon">⚙</span>
+                <h1>MaintainIQ</h1>
+            </div>
+
+            <!-- HEADING -->
+            <div class="heading">
+                <h2>Technician Login</h2>
+
+                <p>
+                    Sign in to view and manage your assigned
+                    maintenance work.
+                </p>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="technicianLoginForm"
+                  method="POST"
+                  action="technician_login">
+
+                <!-- EMAIL -->
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Address
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter technician email"
+                        required
+                    >
+
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                        <span class="required">*</span>
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="eye-button"
+                            aria-label="Show password">
+                            👁
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- REMEMBER ME -->
+                <div class="remember">
+
+                    <input
+                        type="checkbox"
+                        id="remember"
+                        name="remember"
+                    >
+
+                    <label for="remember">
+                        Keep me signed in on this device
+                    </label>
+
+                </div>
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="login-button">
+
+                    <span>Sign in as Technician</span>
+                    <span class="arrow">→</span>
+
+                </button>
+
+                <!-- MESSAGE -->
+                <p id="message"></p>
+
+                <!-- SECURITY -->
+                <div class="security-text">
+                    🔒 Protected with secure authentication
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            © 2026 MaintainIQ · Industrial Asset Management
+        </div>
+
+    </div>
+
+    <script src="technician_login.js"></script>
+
+</body>
+</html>
