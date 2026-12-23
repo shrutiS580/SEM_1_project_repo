@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaintainIQ - Work Orders</title>
+    <link rel="stylesheet" href="work_orders.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>⚙ MaintainIQ</h2>
+            <p>Industrial Maintenance</p>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-menu">
+            <a href="admin_dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="machine_history.html" class="menu-item">📜 Machine History</a>
+            <a href="machines.html" class="menu-item">⚙ Machines</a>
+            <a href="add_machine.html" class="menu-item">➕ Add Machine</a>
+            <a href="work_orders.html" class="menu-item active">🛠 Work Orders</a>
+            <a href="technician.html" class="menu-item">👨‍🔧 Technicians</a>
+            <a href="costs_reports.html" class="menu-item">📈 Costs & Reports</a>
+        </nav>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            System Operational
+        </div>
+
+        <a href="login.html" class="logout">🚪 Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Work Orders</h2>
+                <p>Manage and track machine maintenance requests</p>
+            </div>
+
+            <div class="admin-profile">
+                <span>👤</span>
+                <div>
+                    <strong>Admin</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <div>
+                    <p>Total Work Orders</p>
+                    <h2 id="totalOrders">0</h2>
+                </div>
+                <span class="stat-icon blue">📋</span>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <p>Pending</p>
+                    <h2 id="pendingOrders">0</h2>
+                </div>
+                <span class="stat-icon orange">⏳</span>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <p>In Progress</p>
+                    <h2 id="progressOrders">0</h2>
+                </div>
+                <span class="stat-icon purple">🔧</span>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <p>Completed</p>
+                    <h2 id="completedOrders">0</h2>
+                </div>
+                <span class="stat-icon green">✔</span>
+            </div>
+
+        </section>
+
+        <!-- Work Order Table -->
+        <section class="orders-section">
+
+            <div class="section-header">
+                <div>
+                    <h3>Maintenance Work Orders</h3>
+                    <p>View and manage all maintenance tasks</p>
+                </div>
+
+                <button class="add-btn" onclick="openAddModal()">
+                    + Create Work Order
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-container">
+
+                <input type="text" id="searchInput"
+                    placeholder="Search work order or machine...">
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <button id="resetBtn">Reset</button>
+
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Work Order ID</th>
+                            <th>Machine</th>
+                            <th>Issue</th>
+                            <th>Technician</th>
+                            <th>Priority</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ordersTable">
+
+                        <tr>
+                            <td>WO001</td>
+                            <td>CNC Machine</td>
+                            <td>Motor vibration</td>
+                            <td>Rahul Sharma</td>
+                            <td><span class="priority high">High</span></td>
+                            <td>2026-12-20</td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>
+                                <button class="view-btn" onclick="viewOrder(this)">View</button>
+                                <button class="edit-btn" onclick="editOrder(this)">Edit</button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>WO002</td>
+                            <td>Hydraulic Press</td>
+                            <td>Oil leakage</td>
+                            <td>Amit Patil</td>
+                            <td><span class="priority high">High</span></td>
+                            <td>2026-12-19</td>
+                            <td><span class="status progress">In Progress</span></td>
+                            <td>
+                                <button class="view-btn" onclick="viewOrder(this)">View</button>
+                                <button class="edit-btn" onclick="editOrder(this)">Edit</button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>WO003</td>
+                            <td>Conveyor Belt</td>
+                            <td>Belt alignment issue</td>
+                            <td>Priya Deshmukh</td>
+                            <td><span class="priority medium">Medium</span></td>
+                            <td>2026-12-18</td>
+                            <td><span class="status completed">Completed</span></td>
+                            <td>
+                                <button class="view-btn" onclick="viewOrder(this)">View</button>
+                                <button class="edit-btn" onclick="editOrder(this)">Edit</button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>WO004</td>
+                            <td>Industrial Pump</td>
+                            <td>Unusual noise</td>
+                            <td>Not Assigned</td>
+                            <td><span class="priority low">Low</span></td>
+                            <td>2026-12-17</td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td>
+                                <button class="view-btn" onclick="viewOrder(this)">View</button>
+                                <button class="edit-btn" onclick="editOrder(this)">Edit</button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="noRecords">No work orders found.</p>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="orderModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h3 id="modalTitle">Create Work Order</h3>
+            <button type="button" class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="orderForm">
+
+            <div class="form-group">
+                <label>Work Order ID</label>
+                <input type="text" id="orderId" placeholder="Example: WO005" required>
+            </div>
+
+            <div class="form-group">
+                <label>Machine Name</label>
+                <input type="text" id="machine" placeholder="Enter machine name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Maintenance Issue</label>
+                <textarea id="issue" placeholder="Describe the issue" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Technician</label>
+                <input type="text" id="technician" placeholder="Enter technician name">
+            </div>
+
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="priority" required>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Request Date</label>
+                <input type="date" id="requestDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select id="orderStatus" required>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="save-btn">Save Work Order</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="work_orders.js"></script>
+
+</body>
+</html>
