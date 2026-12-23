@@ -4,327 +4,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Machine | MaintainIQ</title>
-
+    <title>MaintainIQ - Add Machine</title>
     <link rel="stylesheet" href="add_machine.css">
-
-    <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
 
-<div class="page-container">
+<div class="dashboard-container">
 
-    <!-- HEADER -->
-    <header class="top-header">
-
+    <!-- Sidebar -->
+    <aside class="sidebar">
         <div class="brand">
-            <i class="fa-solid fa-industry"></i>
-
-            <div>
-                <h2>MaintainIQ</h2>
-                <span>PLANT OPERATIONS</span>
-            </div>
+            <h2>⚙ MaintainIQ</h2>
+            <p>Industrial Maintenance</p>
         </div>
 
-        <a href="dashboard.html" class="back-btn">
-            <i class="fa-solid fa-arrow-left"></i>
-            Back to Dashboard
-        </a>
+        <p class="menu-heading">MAIN MENU</p>
 
-    </header>
+        <nav class="sidebar-menu">
+            <a href="admin_dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="machine_history.html" class="menu-item">📜 Machine History</a>
+            <a href="machines.html" class="menu-item">⚙ Machines</a>
+            <a href="add_machine.html" class="menu-item active">➕ Add Machine</a>
+            <a href="work_orders.html" class="menu-item">🛠 Work Orders</a>
+            <a href="technician.html" class="menu-item">👨‍🔧 Technicians</a>
+            <a href="costs_reports.html" class="menu-item">📈 Costs & Reports</a>
+        </nav>
 
+        <div class="system-status">
+            <span class="status-dot"></span>
+            System Operational
+        </div>
 
-    <!-- MAIN CONTENT -->
+        <a href="login.html" class="logout">🚪 Logout</a>
+    </aside>
+
+    <!-- Main Content -->
     <main class="main-content">
 
-        <!-- PAGE HEADING -->
-        <div class="page-heading">
-
+        <header class="topbar">
             <div>
-                <span class="small-heading">MACHINE MANAGEMENT</span>
-
-                <h1>Add New Machine</h1>
-
-                <p>
-                    Enter machine information to register it in the system.
-                </p>
+                <h2>Add New Machine</h2>
+                <p>Register a new machine in your industry</p>
             </div>
 
-            <div class="heading-icon">
-                <i class="fa-solid fa-gears"></i>
+            <div class="admin-profile">
+                <span>👤</span>
+                <div>
+                    <strong>Admin</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Form -->
+        <section class="form-section">
+
+            <div class="form-heading">
+                <h3>Machine Information</h3>
+                <p>Enter the machine details below.</p>
             </div>
 
-        </div>
-
-
-        <!-- MACHINE FORM -->
-        <div class="form-card">
-
-            <div class="form-title">
-
-                <h2>
-                    <i class="fa-solid fa-circle-plus"></i>
-                    Machine Information
-                </h2>
-
-                <p>Fields marked with * are mandatory.</p>
-
-            </div>
-
-
-            <form id="machineForm" novalidate>
+            <form id="machineForm">
 
                 <div class="form-grid">
 
-
-                    <!-- MACHINE ID -->
                     <div class="form-group">
-
-                        <label for="machineId">
-                            Machine ID *
-                        </label>
-
-                        <input
-                            type="text"
-                            id="machineId"
-                            placeholder="Example: MACH001"
-                            required
-                        >
-
-                        <small
-                            class="error-message"
-                            id="machineIdError">
-                        </small>
-
+                        <label for="machineId">Machine ID *</label>
+                        <input type="text" id="machineId"
+                               placeholder="Example: MCH007" required>
                     </div>
 
-
-                    <!-- MACHINE NAME -->
                     <div class="form-group">
-
-                        <label for="machineName">
-                            Machine Name *
-                        </label>
-
-                        <input
-                            type="text"
-                            id="machineName"
-                            placeholder="Enter machine name"
-                            required
-                        >
-
-                        <small
-                            class="error-message"
-                            id="machineNameError">
-                        </small>
-
+                        <label for="machineName">Machine Name *</label>
+                        <input type="text" id="machineName"
+                               placeholder="Enter machine name" required>
                     </div>
 
-
-                    <!-- MACHINE TYPE -->
                     <div class="form-group">
-
-                        <label for="machineType">
-                            Machine Type *
-                        </label>
-
-                        <select id="machineType" required>
-
-                            <option value="">
-                                Select machine type
-                            </option>
-
-                            <option value="CNC Machine">
-                                CNC Machine
-                            </option>
-
-                            <option value="Lathe Machine">
-                                Lathe Machine
-                            </option>
-
-                            <option value="Drilling Machine">
-                                Drilling Machine
-                            </option>
-
-                            <option value="Milling Machine">
-                                Milling Machine
-                            </option>
-
-                            <option value="Hydraulic Machine">
-                                Hydraulic Machine
-                            </option>
-
-                            <option value="Compressor">
-                                Compressor
-                            </option>
-
-                            <option value="Other">
-                                Other
-                            </option>
-
+                        <label for="category">Machine Category *</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option>Production</option>
+                            <option>Hydraulic</option>
+                            <option>Material Handling</option>
+                            <option>Power Equipment</option>
+                            <option>Air System</option>
+                            <option>Fluid Equipment</option>
+                            <option>Other</option>
                         </select>
-
-                        <small
-                            class="error-message"
-                            id="machineTypeError">
-                        </small>
-
                     </div>
 
-
-                    <!-- DEPARTMENT -->
                     <div class="form-group">
-
-                        <label for="department">
-                            Department *
-                        </label>
-
-                        <select id="department" required>
-
-                            <option value="">
-                                Select department
-                            </option>
-
-                            <option value="Production">
-                                Production
-                            </option>
-
-                            <option value="Maintenance">
-                                Maintenance
-                            </option>
-
-                            <option value="Quality Control">
-                                Quality Control
-                            </option>
-
-                            <option value="Packaging">
-                                Packaging
-                            </option>
-
-                            <option value="Assembly">
-                                Assembly
-                            </option>
-
-                            <option value="Other">
-                                Other
-                            </option>
-
+                        <label for="location">Machine Location *</label>
+                        <select id="location" required>
+                            <option value="">Select Location</option>
+                            <option>Plant A</option>
+                            <option>Plant B</option>
+                            <option>Plant C</option>
                         </select>
-
-                        <small
-                            class="error-message"
-                            id="departmentError">
-                        </small>
-
                     </div>
 
-
-                    <!-- INSTALLATION DATE -->
                     <div class="form-group">
-
-                        <label for="installationDate">
-                            Installation Date *
-                        </label>
-
-                        <input
-                            type="date"
-                            id="installationDate"
-                            required
-                        >
-
-                        <small
-                            class="error-message"
-                            id="installationDateError">
-                        </small>
-
+                        <label for="purchaseDate">Purchase Date *</label>
+                        <input type="date" id="purchaseDate" required>
                     </div>
 
-
-                    <!-- MACHINE STATUS -->
                     <div class="form-group">
-
-                        <label for="machineStatus">
-                            Machine Status *
-                        </label>
-
-                        <select id="machineStatus" required>
-
-                            <option value="">
-                                Select machine status
-                            </option>
-
-                            <option value="Operational">
-                                Operational
-                            </option>
-
-                            <option value="Under Maintenance">
-                                Under Maintenance
-                            </option>
-
-                            <option value="Out of Order">
-                                Out of Order
-                            </option>
-
+                        <label for="status">Machine Status *</label>
+                        <select id="status" required>
+                            <option value="">Select Status</option>
+                            <option>Operational</option>
+                            <option>Under Maintenance</option>
+                            <option>Inactive</option>
                         </select>
+                    </div>
 
-                        <small
-                            class="error-message"
-                            id="machineStatusError">
-                        </small>
-
+                    <div class="form-group full-width">
+                        <label for="description">Machine Description</label>
+                        <textarea id="description"
+                            placeholder="Enter machine description"></textarea>
                     </div>
 
                 </div>
 
-
-                <!-- SUCCESS / ERROR MESSAGE -->
-                <div
-                    id="formMessage"
-                    class="form-message"
-                    role="status">
-                </div>
-
-
-                <!-- BUTTONS -->
-                <div class="form-buttons">
-
-                    <button type="reset" class="reset-btn">
-
-                        <i class="fa-solid fa-rotate-left"></i>
-                        Reset
-
+                <div class="form-actions">
+                    <button type="reset" class="reset-btn">Clear Form</button>
+                    <button type="submit" class="submit-btn">
+                        + Add Machine
                     </button>
-
-
-                    <button type="submit" class="save-btn">
-
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        Save Machine
-
-                    </button>
-
                 </div>
 
             </form>
-
-        </div>
-        <div id="formMessage" style="display: none;"></div>
-
-
-        <!-- FOOTER -->
-        <p class="footer-text">
-            © 2026 MaintainIQ | Industrial Machine Maintenance Management
-        </p>
+        </section>
 
     </main>
-
 </div>
 
-
-<!-- JAVASCRIPT: KEEP THIS LINK ONLY ONCE -->
 <script src="add_machine.js"></script>
-
 </body>
 </html>
