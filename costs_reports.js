@@ -1,460 +1,230 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+const repairForm = document.getElementById("repairForm");
+const repairTable = document.getElementById("repairTable");
 
-    // =====================================
-    // 1. ELEMENTS
-    // =====================================
+const partsCost = document.getElementById("partsCost");
+const labourCost = document.getElementById("labourCost");
+const otherCost = document.getElementById("otherCost");
+const calculatedCost = document.getElementById("calculatedCost");
 
-    const repairForm = document.getElementById("repairForm");
-    const repairTable = document.getElementById("repairTable");
-    const machineSelect = document.getElementById("repairMachine");
-    const partsCost = document.getElementById("partsCost");
-    const labourCost = document.getElementById("labourCost");
-    const totalCost = document.getElementById("totalCost");
-    const repairMessage = document.getElementById("repairMessage");
-    const repairSearch = document.getElementById("repairSearch");
+// Calculate total repair cost automatically
+function calculateTotal() {
+    const parts = Number(partsCost.value) || 0;
+    const labour = Number(labourCost.value) || 0;
+    const other = Number(otherCost.value) || 0;
 
+    calculatedCost.value =
+        "₹" + (parts + labour + other).toFixed(2);
+}
 
-    // =====================================
-    // 2. LOCAL STORAGE
-    // =====================================
+[partsCost, labourCost, otherCost].forEach(input => {
+    input.addEventListener("input", calculateTotal);
+});
 
-    function readStorage(key) {
+// Prevent HTML injection
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
 
-        try {
-            const data = JSON.parse(localStorage.getItem(key) || "[]");
-            return Array.isArray(data) ? data : [];
-        } catch (error) {
-            console.error("Unable to read " + key, error);
-            return [];
-        }
+// Save repair record
+repairForm.addEventListener("submit", function(event) {
+    event.preventDefault();
 
+    const id = document.getElementById("repairId").value.trim();
+    const machine = document.getElementById("machineName").value.trim();
+    const workOrder = document.getElementById("workOrderId").value.trim();
+    const technician = document.getElementById("technician").value.trim();
+    const date = document.getElementById("repairDate").value;
+    const status = document.getElementById("repairStatus").value;
+
+    const parts = Number(partsCost.value);
+    const labour = Number(labourCost.value);
+    const other = Number(otherCost.value) || 0;
+
+    if (parts < 0 || labour < 0 || other < 0) {
+        alert("Costs cannot be negative.");
+        return;
     }
 
+    const existingRows = [...repairTable.querySelectorAll("tr")];
 
-    function saveRepairs() {
-        localStorage.setItem(
-            "repairRecords",
-            JSON.stringify(repairs)
-        );
+    const duplicate = existingRows.some(row =>
+        row.cells[0].textContent.trim().toLowerCase() === id.toLowerCase()
+    );
+
+    if (duplicate) {
+        alert("Repair ID already exists!");
+        return;
     }
 
-
-    let repairs = readStorage("repairRecords");
-    let machines = readStorage("machines");
-
-
-    // =====================================
-    // 3. MACHINE DROPDOWN
-    // =====================================
-
-    function loadMachineOptions() {
-
-        machineSelect.innerHTML =
-            '<option value="">Choose a machine</option>';
-
-        machines.forEach(function (machine) {
-
-            const id = machine.machineId || machine.id;
-            const name = machine.machineName || machine.name;
-
-            if (!id) return;
-
-            const option = document.createElement("option");
-
-            option.value = id;
-            option.textContent = id + " - " + (name || "Unnamed Machine");
-
-            machineSelect.appendChild(option);
-
-        });
-
-        if (machines.length === 0) {
-
-            const option = document.createElement("option");
-
-            option.value = "";
-            option.textContent = "Please register a machine first";
-            option.disabled = true;
-
-            machineSelect.appendChild(option);
-
-        }
-
-    }
-
-
-    // =====================================
-    // 4. AUTOMATIC COST CALCULATION
-    // =====================================
-
-    function calculateTotal() {
-
-        const parts = Number(partsCost.value) || 0;
-        const labour = Number(labourCost.value) || 0;
-
-        const total = parts + labour;
-
-        totalCost.value = formatCurrency(total);
-
-        return total;
-
-    }
-
-
-    partsCost.addEventListener("input", calculateTotal);
-    labourCost.addEventListener("input", calculateTotal);
-
-
-    function formatCurrency(amount) {
-
-        return "₹" + Number(amount || 0).toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-
-    }
-
-
-    // =====================================
-    // 5. MESSAGE
-    // =====================================
-
-    function showMessage(message, type) {
-
-        repairMessage.textContent = message;
-        repairMessage.className = "repair-message " + type;
-
-        setTimeout(function () {
-            repairMessage.style.display = "none";
-        }, 4000);
-
-        repairMessage.style.display = "block";
-
-    }
-
-
-    // =====================================
-    // 6. SAVE REPAIR RECORD
-    // =====================================
-
-    repairForm.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        const machineId = machineSelect.value;
-        const technician = document.getElementById("repairTechnician").value;
-        const date = document.getElementById("repairDate").value;
-        const type = document.getElementById("repairType").value;
-        const description = document.getElementById("repairDescription").value.trim();
-        const parts = Number(partsCost.value);
-        const labour = Number(labourCost.value);
-        const status = document.getElementById("repairStatus").value;
-
-
-        if (!machineId || !technician || !date || !type || !description) {
-            showMessage("Please fill in all repair details.", "error");
-            return;
-        }
-
-        if (
-            partsCost.value === "" ||
-            labourCost.value === "" ||
-            !Number.isFinite(parts) ||
-            !Number.isFinite(labour) ||
-            parts < 0 ||
-            labour < 0
-        ) {
-            showMessage("Please enter valid non-negative repair costs.", "error");
-            return;
-        }
-
-        const selectedMachine = machines.find(function (machine) {
-            return String(machine.machineId || machine.id) === machineId;
-        });
-
-        if (!selectedMachine) {
-            showMessage("Selected machine was not found. Refresh the page.", "error");
-            return;
-        }
-
-        const machineName =
-            selectedMachine.machineName ||
-            selectedMachine.name ||
-            "Unnamed Machine";
-
-
-        const newRepair = {
-
-            repairId: "REP-" + Date.now(),
-
-            machineId: machineId,
-
-            machineName: machineName,
-
-            technician: technician,
-
-            repairDate: date,
-
-            repairType: type,
-
-            description: description,
-
-            partsCost: parts,
-
-            labourCost: labour,
-
-            totalCost: parts + labour,
-
-            repairStatus: status,
-
-            createdAt: new Date().toISOString()
-
-        };
-
-
-        repairs.push(newRepair);
-
-        saveRepairs();
-
-        displayRepairs();
-
-        updateStatistics();
-
-        repairForm.reset();
-
-        totalCost.value = "₹0.00";
-
-        showMessage("Repair record saved successfully!", "success");
-
-    });
-
-
-    // =====================================
-    // 7. DISPLAY REPAIR RECORDS
-    // =====================================
-
-    function displayRepairs(data = repairs) {
-
-        repairTable.innerHTML = "";
-
-        if (data.length === 0) {
-
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-
-            cell.colSpan = 9;
-            cell.textContent = "No repair records available.";
-            cell.style.textAlign = "center";
-            cell.style.padding = "25px";
-
-            row.appendChild(cell);
-            repairTable.appendChild(row);
-
-            document.getElementById("recordCount").textContent =
-                "0 repair records";
-
-            return;
-
-        }
-
-
-        data.forEach(function (repair) {
-
-            const row = document.createElement("tr");
-
-
-            function addCell(value) {
-
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-
-                return cell;
-
-            }
-
-
-            addCell(repair.repairDate || "Not recorded");
-
-            addCell(
-                (repair.machineId || "") +
-                " - " +
-                (repair.machineName || "Unnamed Machine")
-            );
-
-            addCell(repair.technician || "Not assigned");
-
-            addCell(repair.repairType || "Other");
-
-            addCell(formatCurrency(repair.partsCost));
-
-            addCell(formatCurrency(repair.labourCost));
-
-            addCell(formatCurrency(repair.totalCost));
-
-
-            // Status
-            const statusCell = document.createElement("td");
-
-            const badge = document.createElement("span");
-
-            badge.className =
-                "status-badge status-" +
-                String(repair.repairStatus || "Pending")
-                    .toLowerCase()
-                    .replace(/\s+/g, "-");
-
-            badge.textContent = repair.repairStatus || "Pending";
-
-            statusCell.appendChild(badge);
-            row.appendChild(statusCell);
-
-
-            // Delete button
-            const actionCell = document.createElement("td");
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.type = "button";
-            deleteButton.className = "delete-btn";
-            deleteButton.innerHTML = '<i class="fa-solid fa-trash"></i>';
-            deleteButton.title = "Delete repair record";
-
-
-            deleteButton.addEventListener("click", function () {
-
-                const confirmed = confirm(
-                    "Are you sure you want to delete this repair record?"
-                );
-
-                if (!confirmed) return;
-
-                repairs = repairs.filter(function (item) {
-                    return item.repairId !== repair.repairId;
-                });
-
-                saveRepairs();
-
-                displayRepairs();
-
-                updateStatistics();
-
-            });
-
-
-            actionCell.appendChild(deleteButton);
-            row.appendChild(actionCell);
-
-            repairTable.appendChild(row);
-
-        });
-
-
-        document.getElementById("recordCount").textContent =
-            data.length + (data.length === 1
-                ? " repair record"
-                : " repair records");
-
-    }
-
-
-    // =====================================
-    // 8. DASHBOARD STATISTICS
-    // =====================================
-
-    function updateStatistics() {
-
-        const totalCostValue = repairs.reduce(function (sum, repair) {
-
-            return sum + (Number(repair.totalCost) || 0);
-
-        }, 0);
-
-
-        const pending = repairs.filter(function (repair) {
-            return repair.repairStatus === "Pending" ||
-                   repair.repairStatus === "In Progress";
-        }).length;
-
-
-        const completed = repairs.filter(function (repair) {
-            return repair.repairStatus === "Completed";
-        }).length;
-
-
-        document.getElementById("totalRepairCost").textContent =
-            formatCurrency(totalCostValue);
-
-        document.getElementById("totalRepairs").textContent =
-            repairs.length;
-
-        document.getElementById("pendingRepairs").textContent =
-            pending;
-
-        document.getElementById("completedRepairs").textContent =
-            completed;
-
-    }
-
-
-    // =====================================
-    // 9. SEARCH REPAIR RECORDS
-    // =====================================
-
-    repairSearch.addEventListener("input", function () {
-
-        const searchValue = repairSearch.value.toLowerCase().trim();
-
-        const filtered = repairs.filter(function (repair) {
-
-            return (
-                String(repair.machineId || "").toLowerCase().includes(searchValue) ||
-                String(repair.machineName || "").toLowerCase().includes(searchValue) ||
-                String(repair.technician || "").toLowerCase().includes(searchValue) ||
-                String(repair.repairType || "").toLowerCase().includes(searchValue) ||
-                String(repair.repairStatus || "").toLowerCase().includes(searchValue) ||
-                String(repair.description || "").toLowerCase().includes(searchValue)
-            );
-
-        });
-
-        displayRepairs(filtered);
-
-    });
-
-
-    // =====================================
-    // 10. LOGOUT
-    // =====================================
-
-    const logout = document.querySelector(".logout");
-
-    if (logout) {
-
-        logout.addEventListener("click", function (event) {
-
-            event.preventDefault();
-
-            if (confirm("Are you sure you want to logout?")) {
-                window.location.href = "login.html";
-            }
-
-        });
-
-    }
-
-
-    // =====================================
-    // 11. INITIALIZE PAGE
-    // =====================================
-
-    loadMachineOptions();
-
-    displayRepairs();
+    const total = parts + labour + other;
+
+    const statusClass = status === "In Progress"
+        ? "progress"
+        : status.toLowerCase();
+
+    const description = document.getElementById("description").value.trim();
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${escapeHTML(id)}</td>
+        <td>${escapeHTML(machine)}</td>
+        <td>${escapeHTML(workOrder)}</td>
+        <td>${escapeHTML(technician)}</td>
+        <td>${escapeHTML(date)}</td>
+        <td>${formatMoney(parts)}</td>
+        <td>${formatMoney(labour)}</td>
+        <td>${formatMoney(total)}</td>
+        <td><span class="status ${statusClass}">${status}</span></td>
+        <td><button class="view-btn" onclick="viewRepair(this)">View</button></td>
+    `;
+
+    // Keep description with the row for viewing
+    row.dataset.otherCost = String(other);
+    row.dataset.description = description;
+
+    repairTable.appendChild(row);
+
+    repairForm.reset();
+    calculatedCost.value = "₹0.00";
 
     updateStatistics();
+    applyFilters();
 
-    console.log("MaintainIQ Costs & Repairs page loaded.");
-
+    alert("Repair record saved successfully!");
 });
+
+// Format Indian Rupees
+function formatMoney(amount) {
+    return "₹" + Number(amount).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// View repair details
+function viewRepair(button) {
+    const row = button.closest("tr");
+    const cells = row.cells;
+
+    alert(
+        "REPAIR DETAILS\n\n" +
+        "Repair ID: " + cells[0].textContent + "\n" +
+        "Machine: " + cells[1].textContent + "\n" +
+        "Work Order: " + cells[2].textContent + "\n" +
+        "Technician: " + cells[3].textContent + "\n" +
+        "Repair Date: " + cells[4].textContent + "\n" +
+        "Parts Cost: " + cells[5].textContent + "\n" +
+        "Labour Cost: " + cells[6].textContent + "\n" +
+        "Other Expenses: " + formatMoney(row.dataset.otherCost || 0) + "\n" +
+        "Total Cost: " + cells[7].textContent + "\n" +
+        "Status: " + cells[8].textContent + "\n" +
+        "Description: " + (row.dataset.description || "Not provided")
+    );
+}
+
+// Update statistics
+function updateStatistics() {
+    const rows = [...repairTable.querySelectorAll("tr")];
+
+    let total = 0;
+    let completed = 0;
+
+    rows.forEach(row => {
+        total += Number(
+            row.cells[7].textContent.replace(/[₹,]/g, "")
+        ) || 0;
+
+        if (row.cells[8].textContent.trim() === "Completed") {
+            completed++;
+        }
+    });
+
+    const average = rows.length ? total / rows.length : 0;
+
+    document.getElementById("totalCost").textContent = formatMoney(total);
+    document.getElementById("totalRepairs").textContent = rows.length;
+    document.getElementById("averageCost").textContent = formatMoney(average);
+    document.getElementById("completedRepairs").textContent = completed;
+}
+
+// Search and filter
+function applyFilters() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const status = document.getElementById("statusFilter").value;
+
+    let visibleCount = 0;
+
+    [...repairTable.querySelectorAll("tr")].forEach(row => {
+        const matchesSearch = row.textContent.toLowerCase().includes(search);
+        const rowStatus = row.cells[8].textContent.trim();
+        const matchesStatus = !status || rowStatus === status;
+
+        const show = matchesSearch && matchesStatus;
+
+        row.style.display = show ? "" : "none";
+
+        if (show) visibleCount++;
+    });
+
+    document.getElementById("noRecords").style.display =
+        visibleCount === 0 ? "block" : "none";
+}
+
+document.getElementById("searchInput").addEventListener("input", applyFilters);
+document.getElementById("statusFilter").addEventListener("change", applyFilters);
+
+document.getElementById("resetBtn").addEventListener("click", function() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("statusFilter").value = "";
+    applyFilters();
+});
+
+// Export repair records to CSV
+function exportCSV() {
+    const rows = [...repairTable.querySelectorAll("tr")];
+
+    const headers = [
+        "Repair ID", "Machine", "Work Order", "Technician",
+        "Date", "Parts Cost", "Labour Cost", "Total Cost", "Status"
+    ];
+
+    const csvRows = [
+        headers,
+        ...rows.map(row => [
+            ...Array.from(row.cells).slice(0, 9).map(cell =>
+                cell.textContent.trim()
+            )
+        ])
+    ];
+
+    const csv = csvRows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "MaintainIQ_Repair_Reports.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// Initial load
+updateStatistics();
+applyFilters();
