@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Work Orders{% endblock %}
+{% block page_title %}My Assigned Work Orders{% endblock %}
+{% block page_subtitle %}View and update maintenance tasks assigned to your account{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('technician.work_orders') }}" class="filter-bar">
+  <div class="filter-group filter-search">
+    <label for="q">Search</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Order ID, task title, or machine...">
+  </div>
+  <div class="filter-group">
+    <label for="status">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">All Statuses</option>
+      {% for st in ['Pending', 'In Progress', 'On Hold', 'Completed', 'Cancelled'] %}
+        <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="priority">Priority</label>
+    <select id="priority" name="priority" class="form-select">
+      <option value="">All Priorities</option>
+      {% for p in priorities %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('technician.work_orders') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Assigned Work Orders ({{ work_orders|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if work_orders %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Task &amp; Machine</th>
+            <th>Type</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wo in work_orders %}
+          <tr>
+            <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+              <div class="cell-sub"><a href="{{ url_for('technician.machine_detail', machine_pk=wo.machine.id) }}">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</a></div>
+            </td>
+            <td>{{ wo.maintenance_type }}</td>
+            <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+            <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+            <td>
+              {% if wo.due_date %}{{ wo.due_date.strftime('%d %b %Y') }}{% else %}—{% endif %}
+              {% if wo.is_overdue %}<div style="margin-top:2px;"><span class="badge badge-danger">Overdue</span></div>{% endif %}
+            </td>
+            <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="btn btn-primary btn-sm">Open Task</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-clipboard"></i>
+      <h3>No work orders found</h3>
+      <p>No assignments match your current filter.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

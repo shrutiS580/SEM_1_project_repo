@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Work Orders{% endblock %}
+{% block page_title %}Work Order Management{% endblock %}
+{% block page_subtitle %}Create, assign, prioritize, and monitor maintenance work orders{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.export_csv', dataset='work-orders') }}" class="btn btn-secondary btn-sm">
+    <i class="fa-solid fa-file-csv"></i><span>Export CSV</span>
+  </a>
+  <a href="{{ url_for('admin.work_order_add') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus"></i><span>Create Work Order</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('admin.work_orders') }}" class="filter-bar">
+  <div class="filter-group filter-search">
+    <label for="q">Search</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Order ID, title, or machine...">
+  </div>
+  <div class="filter-group">
+    <label for="status">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">All Statuses</option>
+      {% for st in statuses %}<option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="priority">Priority</label>
+    <select id="priority" name="priority" class="form-select">
+      <option value="">All Priorities</option>
+      {% for p in priorities %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="type">Type</label>
+    <select id="type" name="type" class="form-select">
+      <option value="">All Types</option>
+      {% for t in maintenance_types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="technician">Technician</label>
+    <select id="technician" name="technician" class="form-select">
+      <option value="">All Technicians</option>
+      <option value="unassigned" {% if filters.technician == 'unassigned' %}selected{% endif %}>Unassigned</option>
+      {% for t in technicians %}<option value="{{ t.id }}" {% if filters.technician == t.id|string %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('admin.work_orders') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-clipboard-check"></i> Work Orders ({{ work_orders|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if work_orders %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Task &amp; Machine</th>
+            <th>Technician</th>
+            <th>Type</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wo in work_orders %}
+          <tr>
+            <td><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+              <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+            </td>
+            <td>
+              {% if wo.technician %}
+                <a href="{{ url_for('admin.technician_detail', tech_pk=wo.technician.id) }}">{{ wo.technician.name }}</a>
+              {% else %}
+                <span class="badge badge-muted">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>{{ wo.maintenance_type }}</td>
+            <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+            <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+            <td>
+              {% if wo.due_date %}{{ wo.due_date.strftime('%d %b %Y') }}{% else %}—{% endif %}
+              {% if wo.is_overdue %}<div style="margin-top:3px;"><span class="badge badge-danger">Overdue</span></div>{% endif %}
+            </td>
+            <td>
+              <div class="btn-group">
+                <a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="btn btn-soft btn-sm" title="View"><i class="fa-regular fa-eye"></i></a>
+                <a href="{{ url_for('admin.work_order_edit', wo_pk=wo.id) }}" class="btn btn-secondary btn-sm" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                <form method="POST" action="{{ url_for('admin.work_order_delete', wo_pk=wo.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm" title="Delete"
+                    data-confirm-form
+                    data-confirm-title="Delete Work Order"
+                    data-confirm-message="Delete {{ wo.order_id }} and all attached maintenance notes?"
+                    data-confirm-label="Delete Order">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-clipboard-list"></i>
+      <h3>No work orders found</h3>
+      <p>Try resetting filters or create a new maintenance work order.</p>
+      <a href="{{ url_for('admin.work_order_add') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Create Work Order</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

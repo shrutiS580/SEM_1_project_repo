@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Activity Log{% endblock %}
+{% block page_title %}System Activity Log{% endblock %}
+{% block page_subtitle %}Security and operational audit trail across MaintainIQ{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('admin.activity_log') }}" class="filter-bar">
+  <div class="filter-group filter-search">
+    <label for="q">Search Events</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="User, entity ID, or description...">
+  </div>
+  <div class="filter-group">
+    <label for="action">Event Type</label>
+    <select id="action" name="action" class="form-select">
+      <option value="">All Actions</option>
+      {% for a in action_types %}<option value="{{ a }}" {% if filters.action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('admin.activity_log') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Audit Events (Latest {{ logs|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if logs %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Actor</th>
+            <th>Entity</th>
+            <th>Description</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td style="white-space:nowrap;">{{ log.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>
+              <span class="badge {% if 'FAIL' in log.action or 'BLOCK' in log.action or 'UNAUTH' in log.action or 'DELETE' in log.action %}badge-danger{% elif 'DEACTIV' in log.action %}badge-warning{% elif 'COMPLET' in log.action or 'SUCCESS' in log.action %}badge-success{% else %}badge-info{% endif %}">
+                {{ log.action }}
+              </span>
+            </td>
+            <td>{{ log.user.name if log.user else 'System / Guest' }}</td>
+            <td>{% if log.entity_id %}<span class="table-code">{{ log.entity_id }}</span>{% else %}—{% endif %}</td>
+            <td>{{ log.description }}</td>
+            <td class="cell-sub">{{ log.ip_address or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-shield"></i><h3>No audit entries found</h3></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

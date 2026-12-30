@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add Technician' if mode == 'add' else 'Edit Technician' }}{% endblock %}
+{% block page_title %}{{ 'Create Technician Account' if mode == 'add' else 'Edit Technician — ' ~ tech.tech_id }}{% endblock %}
+{% block page_subtitle %}{{ 'Administrator-provisioned account with role-restricted access' if mode == 'add' else 'Update profile details, status, or reset password' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px;">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-user-gear"></i> Technician Profile &amp; Credentials</h2>
+    <a href="{{ url_for('admin.technicians') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Roster</a>
+  </div>
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.tech_id.id }}">Technician ID <span class="req">*</span></label>
+          {{ form.tech_id(class="form-control" + (" is-invalid" if form.tech_id.errors else ""), placeholder="e.g., TECH-107") }}
+          {% for err in form.tech_id.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.name.id }}">Full Name <span class="req">*</span></label>
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Full name") }}
+          {% for err in form.name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id }}">Email Address <span class="req">*</span></label>
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="name@maintainiq.local") }}
+          {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.phone.id }}">Phone Number <span class="req">*</span></label>
+          {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+91 98200 00000") }}
+          {% for err in form.phone.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.department.id }}">Department <span class="req">*</span></label>
+          {{ form.department(class="form-select" + (" is-invalid" if form.department.errors else "")) }}
+          {% for err in form.department.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.designation.id }}">Designation <span class="req">*</span></label>
+          {{ form.designation(class="form-control" + (" is-invalid" if form.designation.errors else ""), placeholder="e.g., Electrical Maintenance Engineer") }}
+          {% for err in form.designation.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.joining_date.id }}">Joining Date <span class="req">*</span></label>
+          {{ form.joining_date(class="form-control" + (" is-invalid" if form.joining_date.errors else ""), type="date") }}
+          {% for err in form.joining_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.is_active_account.id }}">Account Status <span class="req">*</span></label>
+          {{ form.is_active_account(class="form-select") }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password.id }}">
+            {{ 'Initial Password' if mode == 'add' else 'Reset Password (Optional)' }}
+            {% if mode == 'add' %}<span class="req">*</span>{% endif %}
+          </label>
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), autocomplete="new-password", placeholder="Min 8 chars, letters & numbers") }}
+          {% if mode == 'edit' %}<span class="form-hint">Leave blank to keep the technician's current password.</span>{% endif %}
+          {% for err in form.password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.confirm_password.id }}">
+            Confirm Password {% if mode == 'add' %}<span class="req">*</span>{% endif %}
+          </label>
+          {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), autocomplete="new-password") }}
+          {% for err in form.confirm_password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('admin.technicians') if mode == 'add' else url_for('admin.technician_detail', tech_pk=tech.id) }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> {{ 'Create Technician' if mode == 'add' else 'Update Technician' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

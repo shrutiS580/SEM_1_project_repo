@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Security{% endblock %}
+{% block page_title %}Profile &amp; Security{% endblock %}
+{% block page_subtitle %}Manage your account details and password{% endblock %}
+
+{% block content %}
+<div class="grid-side-main">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-id-card"></i> Account Details</h2>
+      <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Active</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+        <div class="user-avatar" style="width:52px;height:52px;font-size:18px;">{{ current_user.name[:2]|upper }}</div>
+        <div>
+          <div style="font-size:17px;font-weight:700;color:var(--green-900);">{{ current_user.name }}</div>
+          <div class="cell-sub">{{ current_user.designation or current_user.role|title }}</div>
+        </div>
+      </div>
+
+      <div class="detail-grid" style="grid-template-columns:1fr;">
+        <div>
+          <div class="detail-item-label">Account ID</div>
+          <div class="detail-item-value"><span class="table-code">{{ current_user.tech_id or 'USER-' ~ current_user.id }}</span></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Email Address</div>
+          <div class="detail-item-value">{{ current_user.email }}</div>
+        </div>
+        <div>
+          <div class="detail-item-label">Role</div>
+          <div class="detail-item-value">{{ 'Administrator' if current_user.is_admin else 'Technician' }}</div>
+        </div>
+        <div>
+          <div class="detail-item-label">Department</div>
+          <div class="detail-item-value">{{ current_user.department or '—' }}</div>
+        </div>
+        <div>
+          <div class="detail-item-label">Phone Number</div>
+          <div class="detail-item-value">{{ current_user.phone or '—' }}</div>
+        </div>
+        <div>
+          <div class="detail-item-label">Last Sign In</div>
+          <div class="detail-item-value">
+            {{ current_user.last_login_at.strftime('%d %b %Y, %H:%M UTC') if current_user.last_login_at else 'First session' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-key"></i> Change Password</h2>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-group mb-16">
+          <label class="form-label" for="{{ form.current_password.id }}">Current Password <span class="req">*</span></label>
+          {{ form.current_password(class="form-control" + (" is-invalid" if form.current_password.errors else ""), autocomplete="current-password") }}
+          {% for err in form.current_password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group mb-16">
+          <label class="form-label" for="{{ form.new_password.id }}">New Password <span class="req">*</span></label>
+          {{ form.new_password(class="form-control" + (" is-invalid" if form.new_password.errors else ""), autocomplete="new-password") }}
+          <span class="form-hint">Minimum 8 characters with both letters and numbers.</span>
+          {% for err in form.new_password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group mb-16">
+          <label class="form-label" for="{{ form.confirm_password.id }}">Confirm New Password <span class="req">*</span></label>
+          {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), autocomplete="new-password") }}
+          {% for err in form.confirm_password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-shield-halved"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

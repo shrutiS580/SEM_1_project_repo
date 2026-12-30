@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Technician Dashboard{% endblock %}
+{% block page_title %}Welcome, {{ current_user.name }}{% endblock %}
+{% block page_subtitle %}{{ current_user.tech_id }} &middot; {{ current_user.designation }} &middot; {{ current_user.department }}{% endblock %}
+
+{% block content %}
+<section class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Pending Orders</span><span class="stat-icon stat-icon-warning"><i class="fa-solid fa-hourglass-half"></i></span></div>
+    <div class="stat-value">{{ stats.pending }}</div>
+    <div class="stat-foot">Ready to start</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">In Progress</span><span class="stat-icon stat-icon-info"><i class="fa-solid fa-spinner"></i></span></div>
+    <div class="stat-value">{{ stats.in_progress }}</div>
+    <div class="stat-foot">{{ stats.on_hold }} on hold</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">High / Critical Active</span><span class="stat-icon stat-icon-danger"><i class="fa-solid fa-bolt"></i></span></div>
+    <div class="stat-value">{{ stats.high_priority }}</div>
+    <div class="stat-foot">{{ stats.overdue }} overdue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Completed Work</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span></div>
+    <div class="stat-value">{{ stats.completed }}</div>
+    <div class="stat-foot">Out of {{ stats.total_assigned }} total assigned</div>
+  </div>
+</section>
+
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Active Assigned Work Orders</h2>
+      <a href="{{ url_for('technician.work_orders') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="card-body card-body-tight">
+      {% if active_orders %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Task &amp; Machine</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Due</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wo in active_orders %}
+            <tr>
+              <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+              <td>
+                <div class="cell-primary"><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+                <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+              </td>
+              <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+              <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+              <td>
+                {% if wo.due_date %}{{ wo.due_date.strftime('%d %b') }}{% else %}—{% endif %}
+                {% if wo.is_overdue %}<div style="margin-top:2px;"><span class="badge badge-danger">Overdue</span></div>{% endif %}
+              </td>
+              <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="btn btn-primary btn-sm">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-circle-check"></i>
+        <h3>All caught up!</h3>
+        <p>You have no pending or in-progress work orders right now.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-flag"></i> Active Priority Mix</h2>
+      </div>
+      <div class="card-body">
+        {% set p_total = (priority_counts.values()|sum) or 1 %}
+        <div class="progress-row">
+          <div class="progress-head"><span>Critical</span><span>{{ priority_counts['Critical'] }}</span></div>
+          <div class="progress-track"><div class="progress-fill fill-danger" style="width:{{ (priority_counts['Critical'] / p_total * 100)|round(0) }}%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-head"><span>High</span><span>{{ priority_counts['High'] }}</span></div>
+          <div class="progress-track"><div class="progress-fill fill-warning" style="width:{{ (priority_counts['High'] / p_total * 100)|round(0) }}%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-head"><span>Medium</span><span>{{ priority_counts['Medium'] }}</span></div>
+          <div class="progress-track"><div class="progress-fill fill-info" style="width:{{ (priority_counts['Medium'] / p_total * 100)|round(0) }}%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-head"><span>Low</span><span>{{ priority_counts['Low'] }}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ (priority_counts['Low'] / p_total * 100)|round(0) }}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-note-sticky"></i> My Recent Notes</h2>
+        <a href="{{ url_for('technician.history') }}" class="btn btn-soft btn-sm">History</a>
+      </div>
+      <div class="card-body">
+        {% if recent_notes %}
+        <div class="timeline">
+          {% for note in recent_notes %}
+          <div class="timeline-item">
+            <span class="timeline-dot"><i class="fa-solid fa-wrench"></i></span>
+            <div class="timeline-content">
+              <p class="timeline-text"><strong>{{ note.work_order.order_id }}</strong> — {{ note.content[:90] }}{% if note.content|length > 90 %}...{% endif %}</p>
+              <div class="timeline-meta">{{ note.note_type }} &middot; {{ note.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="cell-sub" style="margin:0;">Notes you submit on assigned work orders will appear here.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

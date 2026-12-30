@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}Performance metrics, department workload, technician efficiency, and exportable reports{% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" class="btn btn-secondary btn-sm no-print" data-print-page>
+    <i class="fa-solid fa-print"></i><span>Print Report</span>
+  </button>
+  <a href="{{ url_for('admin.export_csv', dataset='work-orders') }}" class="btn btn-primary btn-sm no-print">
+    <i class="fa-solid fa-file-csv"></i><span>Export Work Orders</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="print-only-header">
+  <h2 style="margin:0;color:#113a26;">MaintainIQ — Maintenance Analytics Report</h2>
+  <div style="font-size:12px;color:#4a6357;">Generated on {{ generated_on.strftime('%d %b %Y') }} &middot; Department: {{ filters.department or 'All Departments' }}</div>
+</div>
+
+<form method="GET" action="{{ url_for('admin.reports') }}" class="filter-bar no-print">
+  <div class="filter-group">
+    <label for="start_date">From Date</label>
+    <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}" class="form-control">
+  </div>
+  <div class="filter-group">
+    <label for="end_date">To Date</label>
+    <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}" class="form-control">
+  </div>
+  <div class="filter-group">
+    <label for="department">Department</label>
+    <select id="department" name="department" class="form-select">
+      <option value="">All Departments</option>
+      {% for dept in departments %}<option value="{{ dept }}" {% if filters.department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-chart-column"></i> Generate</button>
+    <a href="{{ url_for('admin.reports') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<!-- Summary KPIs -->
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Total Work Orders</span><span class="stat-icon stat-icon-info"><i class="fa-solid fa-clipboard-list"></i></span></div>
+    <div class="stat-value">{{ summary.total_wos }}</div>
+    <div class="stat-foot">In selected period</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Completed Orders</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span></div>
+    <div class="stat-value">{{ summary.completed_wos }}</div>
+    <div class="stat-foot">{{ summary.completion_rate }}% completion rate</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Breakdown Events</span><span class="stat-icon stat-icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></span></div>
+    <div class="stat-value">{{ summary.breakdown_count }}</div>
+    <div class="stat-foot">Unplanned breakdown orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Labor Hours Logged</span><span class="stat-icon stat-icon-warning"><i class="fa-regular fa-clock"></i></span></div>
+    <div class="stat-value">{{ '%.1f'|format(summary.total_hours) }}</div>
+    <div class="stat-foot">Total actual maintenance hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Parts &amp; Service Cost</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></span></div>
+    <div class="stat-value">₹{{ '{:,.0f}'.format(summary.total_cost) }}</div>
+    <div class="stat-foot">Recorded maintenance spend</div>
+  </div>
+</section>
+
+<!-- Charts -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Monthly Created vs Completed</h2></div>
+    <div class="card-body"><div class="chart-box"><canvas id="repMonthlyChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-building"></i> Workload by Department</h2></div>
+    <div class="card-body"><div class="chart-box"><canvas id="repDeptChart"></canvas></div></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-wrench"></i> Maintenance Type Mix</h2></div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="repTypeChart"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-flag"></i> Priority Distribution</h2></div>
+    <div class="card-body"><div class="chart-box-sm"><canvas id="repPriorityChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- Technician Performance -->
+<div class="card mb-20">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Technician Performance Summary</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Technician</th>
+            <th>Department</th>
+            <th>Assigned</th>
+            <th>Active</th>
+            <th>Completed</th>
+            <th>Hours</th>
+            <th>Completion Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in tech_stats %}
+          <tr>
+            <td>
+              <div class="cell-primary">{{ row.tech.name }}</div>
+              <div class="cell-sub">{{ row.tech.tech_id }} {% if not row.tech.is_active_account %}(Inactive){% endif %}</div>
+            </td>
+            <td>{{ row.tech.department }}</td>
+            <td><strong>{{ row.total }}</strong></td>
+            <td>{{ row.active }}</td>
+            <td>{{ row.completed }}</td>
+            <td>{{ '%.1f'|format(row.hours) }} hrs</td>
+            <td style="min-width:150px;">
+              <div class="progress-head" style="margin-bottom:4px;"><span>{{ row.rate }}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:{{ row.rate }}%"></div></div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Quick CSV Export Panel -->
+<div class="card no-print">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-download"></i> Export Datasets (CSV)</h2>
+  </div>
+  <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('admin.export_csv', dataset='machines') }}" class="btn btn-soft"><i class="fa-solid fa-gears"></i> Machines CSV</a>
+    <a href="{{ url_for('admin.export_csv', dataset='technicians') }}" class="btn btn-soft"><i class="fa-solid fa-users-gear"></i> Technicians CSV</a>
+    <a href="{{ url_for('admin.export_csv', dataset='work-orders') }}" class="btn btn-soft"><i class="fa-solid fa-clipboard-check"></i> Work Orders CSV</a>
+    <a href="{{ url_for('admin.export_csv', dataset='maintenance-records') }}" class="btn btn-soft"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Records CSV</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rData = {{ chart_data|tojson }};
+  const P = window.MaintainIQCharts.palette;
+
+  new Chart(document.getElementById("repMonthlyChart"), {
+    type: "line",
+    data: {
+      labels: rData.monthly.labels,
+      datasets: [
+        { label: "Created", data: rData.monthly.created, borderColor: P.green, backgroundColor: P.mintBg, fill: true, tension: 0.3 },
+        { label: "Completed", data: rData.monthly.completed, borderColor: P.teal, backgroundColor: P.tealBg, fill: true, tension: 0.3 },
+      ],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5d7469" }, grid: { color: "#e6f0ea" } },
+        x: { ticks: { color: "#5d7469" }, grid: { display: false } },
+      },
+    },
+  });
+
+  new Chart(document.getElementById("repDeptChart"), {
+    type: "bar",
+    data: {
+      labels: rData.department.labels.length ? rData.department.labels : ["No Data"],
+      datasets: [{
+        label: "Work Orders",
+        data: rData.department.values.length ? rData.department.values : [0],
+        backgroundColor: P.greenLight,
+        borderRadius: 6,
+        maxBarThickness: 34,
+      }],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5d7469" }, grid: { color: "#e6f0ea" } },
+        x: { ticks: { color: "#5d7469" }, grid: { display: false } },
+      },
+    },
+  });
+
+  new Chart(document.getElementById("repTypeChart"), {
+    type: "doughnut",
+    data: {
+      labels: rData.type.labels,
+      datasets: [{
+        data: rData.type.values,
+        backgroundColor: [P.green, P.teal, P.red, P.greenLight, P.amber],
+        borderColor: "#ffffff",
+        borderWidth: 2,
+      }],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      cutout: "58%",
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 10 } } },
+    },
+  });
+
+  new Chart(document.getElementById("repPriorityChart"), {
+    type: "bar",
+    data: {
+      labels: rData.priority.labels,
+      datasets: [{
+        label: "Count",
+        data: rData.priority.values,
+        backgroundColor: ["#74b897", P.teal, P.amber, P.red],
+        borderRadius: 6,
+        maxBarThickness: 40,
+      }],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5d7469" }, grid: { color: "#e6f0ea" } },
+        x: { ticks: { color: "#5d7469" }, grid: { display: false } },
+      },
+    },
+  });
+</script>
+{% endblock %}

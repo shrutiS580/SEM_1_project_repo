@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ machine.machine_id }} — {{ machine.name }}{% endblock %}
+{% block page_title %}{{ machine.name }}{% endblock %}
+{% block page_subtitle %}Machine ID: {{ machine.machine_id }} &middot; {{ machine.department }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.work_order_add', machine_id=machine.id) }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus"></i><span>Assign Work Order</span>
+  </a>
+  <a href="{{ url_for('admin.machine_edit', machine_pk=machine.id) }}" class="btn btn-secondary btn-sm">
+    <i class="fa-regular fa-pen-to-square"></i><span>Edit</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Current Status</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-heart-pulse"></i></span></div>
+    <div><span class="badge {{ badges.machine_status[machine.status] }}" style="font-size:13px;padding:5px 12px;">{{ machine.status }}</span></div>
+    <div class="stat-foot">Updated {{ machine.updated_at.strftime('%d %b %Y') }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Total Work Orders</span><span class="stat-icon stat-icon-info"><i class="fa-solid fa-clipboard-list"></i></span></div>
+    <div class="stat-value">{{ work_orders|length }}</div>
+    <div class="stat-foot">{{ machine.active_work_orders_count }} active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Logged Labor Hours</span><span class="stat-icon stat-icon-warning"><i class="fa-regular fa-clock"></i></span></div>
+    <div class="stat-value">{{ '%.1f'|format(total_hours) }}</div>
+    <div class="stat-foot">Cumulative actual hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Parts &amp; Service Cost</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></span></div>
+    <div class="stat-value">₹{{ '{:,.0f}'.format(total_cost) }}</div>
+    <div class="stat-foot">Logged across {{ notes|length }} notes</div>
+  </div>
+</div>
+
+<div class="grid-side-main">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-circle-info"></i> Equipment Profile</h2>
+      <form method="POST" action="{{ url_for('admin.machine_delete', machine_pk=machine.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm"
+          data-confirm-form
+          data-confirm-title="Delete Machine"
+          data-confirm-message="Delete {{ machine.machine_id }}? Deletion is blocked if work orders exist."
+          data-confirm-label="Delete">
+          <i class="fa-regular fa-trash-can"></i> Delete
+        </button>
+      </form>
+    </div>
+    <div class="card-body">
+      <div class="detail-grid">
+        <div><div class="detail-item-label">Machine ID</div><div class="detail-item-value"><span class="table-code">{{ machine.machine_id }}</span></div></div>
+        <div><div class="detail-item-label">Type</div><div class="detail-item-value">{{ machine.machine_type }}</div></div>
+        <div><div class="detail-item-label">Department</div><div class="detail-item-value">{{ machine.department }}</div></div>
+        <div><div class="detail-item-label">Location</div><div class="detail-item-value">{{ machine.location }}</div></div>
+        <div><div class="detail-item-label">Installation Date</div><div class="detail-item-value">{{ machine.installation_date.strftime('%d %b %Y') }}</div></div>
+        <div><div class="detail-item-label">Registered On</div><div class="detail-item-value">{{ machine.created_at.strftime('%d %b %Y') }}</div></div>
+      </div>
+      <div class="mt-16">
+        <div class="detail-item-label">Description</div>
+        <div class="detail-item-value" style="color:var(--text-secondary);">{{ machine.description or 'No technical description provided.' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clipboard-check"></i> Work Order History ({{ work_orders|length }})</h2>
+    </div>
+    <div class="card-body card-body-tight">
+      {% if work_orders %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Title &amp; Type</th>
+              <th>Technician</th>
+              <th>Priority</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wo in work_orders %}
+            <tr>
+              <td><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+              <td>
+                <div class="cell-primary"><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+                <div class="cell-sub">{{ wo.maintenance_type }} &middot; {{ wo.created_at.strftime('%d %b %Y') }}</div>
+              </td>
+              <td>{{ wo.technician.name if wo.technician else 'Unassigned' }}</td>
+              <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+              <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-clipboard"></i>
+        <h3>No maintenance history yet</h3>
+        <p>Create a work order to schedule preventive or corrective work on this machine.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Notes Log ({{ notes|length }})</h2>
+  </div>
+  <div class="card-body">
+    {% if notes %}
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        {% for note in notes %}
+        <div class="note-card">
+          <div class="note-header">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-info">{{ note.note_type }}</span>
+              <a href="{{ url_for('admin.work_order_detail', wo_pk=note.work_order_id) }}" class="table-code">{{ note.work_order.order_id }}</a>
+              <strong>{{ note.author.name }}</strong>
+            </div>
+            <span class="cell-sub">{{ note.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+          </div>
+          <p class="note-body">{{ note.content }}</p>
+          {% if note.parts_used or (note.cost and note.cost > 0) %}
+          <div class="note-meta">
+            {% if note.parts_used %}<span><i class="fa-solid fa-box"></i> Parts: <strong>{{ note.parts_used }}</strong></span>{% endif %}
+            {% if note.cost and note.cost > 0 %}<span><i class="fa-solid fa-indian-rupee-sign"></i> Cost: <strong>₹{{ '{:,.2f}'.format(note.cost) }}</strong></span>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="cell-sub">No technician notes logged for this machine yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

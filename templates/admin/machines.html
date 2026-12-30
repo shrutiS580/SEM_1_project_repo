@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Machines{% endblock %}
+{% block page_title %}Machine Management{% endblock %}
+{% block page_subtitle %}Track equipment inventory, departments, locations, and operational status{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.export_csv', dataset='machines') }}" class="btn btn-secondary btn-sm">
+    <i class="fa-solid fa-file-csv"></i><span>Export CSV</span>
+  </a>
+  <a href="{{ url_for('admin.machine_add') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus"></i><span>Add Machine</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('admin.machines') }}" class="filter-bar">
+  <div class="filter-group filter-search">
+    <label for="q">Search Machines</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="ID, name, type, or location...">
+  </div>
+  <div class="filter-group">
+    <label for="department">Department</label>
+    <select id="department" name="department" class="form-select">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept }}" {% if filters.department == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="status">Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">All Statuses</option>
+      {% for st in statuses %}
+        <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('admin.machines') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-gears"></i> Registered Machines ({{ machines|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if machines %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Machine ID</th>
+            <th>Machine Name &amp; Type</th>
+            <th>Department</th>
+            <th>Location</th>
+            <th>Installed</th>
+            <th>Status</th>
+            <th>Work Orders</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in machines %}
+          <tr>
+            <td><a href="{{ url_for('admin.machine_detail', machine_pk=m.id) }}" class="table-code">{{ m.machine_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('admin.machine_detail', machine_pk=m.id) }}">{{ m.name }}</a></div>
+              <div class="cell-sub">{{ m.machine_type }}</div>
+            </td>
+            <td>{{ m.department }}</td>
+            <td>{{ m.location }}</td>
+            <td>{{ m.installation_date.strftime('%d %b %Y') }}</td>
+            <td><span class="badge {{ badges.machine_status[m.status] }}">{{ m.status }}</span></td>
+            <td>
+              <strong>{{ m.active_work_orders_count }}</strong> active
+              <div class="cell-sub">{{ m.total_work_orders_count }} total</div>
+            </td>
+            <td>
+              <div class="btn-group">
+                <a href="{{ url_for('admin.machine_detail', machine_pk=m.id) }}" class="btn btn-soft btn-sm" title="View Details"><i class="fa-regular fa-eye"></i></a>
+                <a href="{{ url_for('admin.machine_edit', machine_pk=m.id) }}" class="btn btn-secondary btn-sm" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                <form method="POST" action="{{ url_for('admin.machine_delete', machine_pk=m.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm" title="Delete"
+                    data-confirm-form
+                    data-confirm-title="Delete Machine"
+                    data-confirm-message="Delete {{ m.machine_id }} — {{ m.name }}? Machines with existing work orders cannot be deleted."
+                    data-confirm-label="Delete Machine">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-gears"></i>
+      <h3>No machines match your criteria</h3>
+      <p>Try clearing filters or register a new machine.</p>
+      <a href="{{ url_for('admin.machine_add') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Machine</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

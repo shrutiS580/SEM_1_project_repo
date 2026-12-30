@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ work_order.order_id }} — Work Order{% endblock %}
+{% block page_title %}{{ work_order.title }}{% endblock %}
+{% block page_subtitle %}{{ work_order.order_id }} &middot; {{ work_order.machine.machine_id }} ({{ work_order.machine.name }}){% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" class="btn btn-secondary btn-sm no-print" data-print-page>
+    <i class="fa-solid fa-print"></i><span>Print</span>
+  </button>
+  <a href="{{ url_for('admin.work_order_edit', wo_pk=work_order.id) }}" class="btn btn-primary btn-sm no-print">
+    <i class="fa-regular fa-pen-to-square"></i><span>Edit / Reassign</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="print-only-header">
+  <h2 style="margin:0;color:#113a26;">MaintainIQ — Work Order Report ({{ work_order.order_id }})</h2>
+  <div style="font-size:12px;color:#4a6357;">Industrial Maintenance Management System</div>
+</div>
+
+<div class="grid-main-side">
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-file-lines"></i> Work Order Details</h2>
+        <div style="display:flex;gap:8px;">
+          <span class="badge {{ badges.priority[work_order.priority] }}">{{ work_order.priority }} Priority</span>
+          <span class="badge {{ badges.wo_status[work_order.status] }}">{{ work_order.status }}</span>
+          {% if work_order.is_overdue %}<span class="badge badge-danger">Overdue</span>{% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="detail-grid">
+          <div><div class="detail-item-label">Order ID</div><div class="detail-item-value"><span class="table-code">{{ work_order.order_id }}</span></div></div>
+          <div><div class="detail-item-label">Maintenance Type</div><div class="detail-item-value">{{ work_order.maintenance_type }}</div></div>
+          <div><div class="detail-item-label">Assigned Technician</div>
+            <div class="detail-item-value">
+              {% if work_order.technician %}
+                <a href="{{ url_for('admin.technician_detail', tech_pk=work_order.technician.id) }}">{{ work_order.technician.name }}</a>
+                <span class="cell-sub">({{ work_order.technician.tech_id }})</span>
+              {% else %}
+                <span class="badge badge-muted">Unassigned</span>
+              {% endif %}
+            </div>
+          </div>
+          <div><div class="detail-item-label">Target Due Date</div><div class="detail-item-value">{{ work_order.due_date.strftime('%d %b %Y') if work_order.due_date else 'Not set' }}</div></div>
+          <div><div class="detail-item-label">Estimated Hours</div><div class="detail-item-value">{{ '%.2f hrs'|format(work_order.estimated_hours) if work_order.estimated_hours is not none else '—' }}</div></div>
+          <div><div class="detail-item-label">Actual Hours</div><div class="detail-item-value">{{ '%.2f hrs'|format(work_order.actual_hours) if work_order.actual_hours is not none else '—' }}</div></div>
+          <div><div class="detail-item-label">Created At</div><div class="detail-item-value">{{ work_order.created_at.strftime('%d %b %Y, %H:%M') }}</div></div>
+          <div><div class="detail-item-label">Completed At</div><div class="detail-item-value">{{ work_order.completed_at.strftime('%d %b %Y, %H:%M') if work_order.completed_at else 'In progress / open' }}</div></div>
+        </div>
+
+        <div class="mt-16" style="padding-top:14px;border-top:1px solid var(--border);">
+          <div class="detail-item-label">Work Scope &amp; Instructions</div>
+          <p style="margin:6px 0 0;color:var(--text);white-space:pre-wrap;">{{ work_order.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Notes ({{ work_order.notes|length }})</h2>
+        <span class="badge badge-success">Parts/Service Total: ₹{{ '{:,.2f}'.format(total_cost) }}</span>
+      </div>
+      <div class="card-body">
+        {% if work_order.notes %}
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for note in work_order.notes %}
+            <div class="note-card">
+              <div class="note-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="badge badge-info">{{ note.note_type }}</span>
+                  <strong>{{ note.author.name }}</strong>
+                  <span class="cell-sub">({{ 'Admin' if note.author.is_admin else note.author.tech_id }})</span>
+                </div>
+                <span class="cell-sub">{{ note.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+              </div>
+              <p class="note-body">{{ note.content }}</p>
+              {% if note.parts_used or (note.cost and note.cost > 0) %}
+              <div class="note-meta">
+                {% if note.parts_used %}<span><i class="fa-solid fa-box"></i> Parts: <strong>{{ note.parts_used }}</strong></span>{% endif %}
+                {% if note.cost and note.cost > 0 %}<span><i class="fa-solid fa-indian-rupee-sign"></i> Cost: <strong>₹{{ '{:,.2f}'.format(note.cost) }}</strong></span>{% endif %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="cell-sub" style="margin:0;">No maintenance notes have been recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-gears"></i> Machine Summary</h2>
+        <a href="{{ url_for('admin.machine_detail', machine_pk=work_order.machine.id) }}" class="btn btn-soft btn-sm no-print">View Machine</a>
+      </div>
+      <div class="card-body">
+        <div class="detail-grid" style="grid-template-columns:1fr;">
+          <div><div class="detail-item-label">Machine</div><div class="detail-item-value"><span class="table-code">{{ work_order.machine.machine_id }}</span> {{ work_order.machine.name }}</div></div>
+          <div><div class="detail-item-label">Status</div><div class="detail-item-value"><span class="badge {{ badges.machine_status[work_order.machine.status] }}">{{ work_order.machine.status }}</span></div></div>
+          <div><div class="detail-item-label">Department / Location</div><div class="detail-item-value">{{ work_order.machine.department }} &middot; {{ work_order.machine.location }}</div></div>
+          <div><div class="detail-item-label">Type</div><div class="detail-item-value">{{ work_order.machine.machine_type }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-note-sticky"></i> Add Supervisor Note</h2>
+      </div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ note_form.hidden_tag() }}
+          <div class="form-group mb-12">
+            <label class="form-label" for="{{ note_form.note_type.id }}">Note Category</label>
+            {{ note_form.note_type(class="form-select") }}
+          </div>
+          <div class="form-group mb-12">
+            <label class="form-label" for="{{ note_form.content.id }}">Findings / Note <span class="req">*</span></label>
+            {{ note_form.content(class="form-control" + (" is-invalid" if note_form.content.errors else ""), rows="3", placeholder="Record observation, verification, or instruction...") }}
+            {% for err in note_form.content.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="form-group mb-12">
+            <label class="form-label" for="{{ note_form.parts_used.id }}">Parts Used</label>
+            {{ note_form.parts_used(class="form-control", placeholder="Optional spare parts") }}
+          </div>
+          <div class="form-group mb-16">
+            <label class="form-label" for="{{ note_form.cost.id }}">Cost (₹)</label>
+            {{ note_form.cost(class="form-control", type="number", step="0.01", placeholder="0.00") }}
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-plus"></i> Save Note</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span class="cell-sub">Remove work order permanently</span>
+        <form method="POST" action="{{ url_for('admin.work_order_delete', wo_pk=work_order.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm"
+            data-confirm-form
+            data-confirm-title="Delete Work Order"
+            data-confirm-message="Permanently delete {{ work_order.order_id }} and its maintenance notes?"
+            data-confirm-label="Delete">
+            <i class="fa-regular fa-trash-can"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

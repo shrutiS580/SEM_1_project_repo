@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Work History{% endblock %}
+{% block page_title %}My Work History{% endblock %}
+{% block page_subtitle %}Completed assignments and maintenance logs recorded by {{ current_user.name }}{% endblock %}
+
+{% block content %}
+<section class="stats-grid stats-grid-4" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Completed Work Orders</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span></div>
+    <div class="stat-value">{{ completed_orders|length }}</div>
+    <div class="stat-foot">Closed tasks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Total Hours Logged</span><span class="stat-icon stat-icon-info"><i class="fa-regular fa-clock"></i></span></div>
+    <div class="stat-value">{{ '%.1f'|format(total_hours) }}</div>
+    <div class="stat-foot">On completed orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Maintenance Notes</span><span class="stat-icon stat-icon-warning"><i class="fa-solid fa-note-sticky"></i></span></div>
+    <div class="stat-value">{{ my_notes|length }}</div>
+    <div class="stat-foot">Total logs submitted</div>
+  </div>
+</section>
+
+<div class="card mb-20">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-circle-check"></i> Completed Work Orders</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if completed_orders %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Order ID</th><th>Task &amp; Machine</th><th>Type</th><th>Actual Hours</th><th>Completed On</th></tr></thead>
+        <tbody>
+          {% for wo in completed_orders %}
+          <tr>
+            <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+              <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+            </td>
+            <td>{{ wo.maintenance_type }}</td>
+            <td>{{ '%.1f hrs'|format(wo.actual_hours) if wo.actual_hours is not none else '—' }}</td>
+            <td>{{ wo.completed_at.strftime('%d %b %Y') if wo.completed_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-folder-open"></i><h3>No completed work orders yet</h3></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-note-sticky"></i> My Maintenance Notes</h2>
+  </div>
+  <div class="card-body">
+    {% if my_notes %}
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      {% for note in my_notes %}
+      <div class="note-card">
+        <div class="note-header">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-info">{{ note.note_type }}</span>
+            <a href="{{ url_for('technician.work_order_detail', wo_pk=note.work_order_id) }}" class="table-code">{{ note.work_order.order_id }}</a>
+            <span class="cell-sub">{{ note.work_order.machine.name }}</span>
+          </div>
+          <span class="cell-sub">{{ note.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+        </div>
+        <p class="note-body">{{ note.content }}</p>
+        {% if note.parts_used %}
+        <div class="note-meta"><span><i class="fa-solid fa-box"></i> Parts: <strong>{{ note.parts_used }}</strong></span></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="cell-sub" style="margin:0;">You have not logged any maintenance notes yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

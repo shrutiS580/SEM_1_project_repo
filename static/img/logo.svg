@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-label="MaintainIQ Logo">
+  <rect width="48" height="48" rx="12" fill="#1b7a4e"/>
+  <path d="M24 11l2.3 1.4a2 2 0 002.1-.1l2.2-1.4 3.2 2.4-.7 2.6a2 2 0 00.9 2.2l2.3 1.3v4l-2.3 1.3a2 2 0 00-.9 2.2l.7 2.6-3.2 2.4-2.2-1.4a2 2 0 00-2.1-.1L24 37l-2.3-1.4a2 2 0 00-2.1.1l-2.2 1.4-3.2-2.4.7-2.6a2 2 0 00-.9-2.2L11.7 28v-4l2.3-1.3a2 2 0 00.9-2.2l-.7-2.6 3.2-2.4 2.2 1.4a2 2 0 002.1.1L24 11z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="24" cy="24" r="6" fill="#e8f5ee" stroke="#ffffff" stroke-width="1.8"/>
+  <path d="M21.2 24.2l2 2 3.8-4.2" stroke="#1b7a4e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

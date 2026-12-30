@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Technicians{% endblock %}
+{% block page_title %}Technician Management{% endblock %}
+{% block page_subtitle %}Create, edit, activate, or deactivate technician accounts and monitor workloads{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.export_csv', dataset='technicians') }}" class="btn btn-secondary btn-sm">
+    <i class="fa-solid fa-file-csv"></i><span>Export CSV</span>
+  </a>
+  <a href="{{ url_for('admin.technician_add') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-user-plus"></i><span>Add Technician</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('admin.technicians') }}" class="filter-bar">
+  <div class="filter-group filter-search">
+    <label for="q">Search Technicians</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="ID, name, email, phone, or designation...">
+  </div>
+  <div class="filter-group">
+    <label for="department">Department</label>
+    <select id="department" name="department" class="form-select">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept }}" {% if filters.department == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="status">Account Status</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">All Accounts</option>
+      <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('admin.technicians') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Technician Roster ({{ technicians|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if technicians %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Tech ID</th>
+            <th>Technician</th>
+            <th>Contact</th>
+            <th>Department</th>
+            <th>Joined</th>
+            <th>Assignments</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in technicians %}
+          <tr>
+            <td><a href="{{ url_for('admin.technician_detail', tech_pk=t.id) }}" class="table-code">{{ t.tech_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('admin.technician_detail', tech_pk=t.id) }}">{{ t.name }}</a></div>
+              <div class="cell-sub">{{ t.designation }}</div>
+            </td>
+            <td>
+              <div>{{ t.email }}</div>
+              <div class="cell-sub">{{ t.phone or '—' }}</div>
+            </td>
+            <td>{{ t.department }}</td>
+            <td>{{ t.joining_date.strftime('%d %b %Y') if t.joining_date else '—' }}</td>
+            <td>
+              <strong>{{ t.pending_count }}</strong> active
+              <div class="cell-sub">{{ t.completed_count }} completed</div>
+            </td>
+            <td>
+              {% if t.is_active_account %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-muted">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="btn-group">
+                <a href="{{ url_for('admin.technician_detail', tech_pk=t.id) }}" class="btn btn-soft btn-sm" title="View History"><i class="fa-regular fa-eye"></i></a>
+                <a href="{{ url_for('admin.technician_edit', tech_pk=t.id) }}" class="btn btn-secondary btn-sm" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                <form method="POST" action="{{ url_for('admin.technician_toggle_status', tech_pk=t.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit"
+                    class="btn {{ 'btn-warning' if t.is_active_account else 'btn-soft' }} btn-sm"
+                    title="{{ 'Deactivate' if t.is_active_account else 'Activate' }}"
+                    data-confirm-form
+                    data-confirm-title="{{ 'Deactivate Account' if t.is_active_account else 'Activate Account' }}"
+                    data-confirm-message="{{ 'Deactivate ' ~ t.name ~ '? They will be blocked from signing in.' if t.is_active_account else 'Re-activate ' ~ t.name ~ ' so they can sign in and receive work orders?' }}"
+                    data-confirm-label="{{ 'Deactivate' if t.is_active_account else 'Activate' }}"
+                    data-confirm-btn-class="{{ 'btn-danger-solid' if t.is_active_account else 'btn-primary' }}">
+                    <i class="fa-solid {{ 'fa-user-slash' if t.is_active_account else 'fa-user-check' }}"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-users-gear"></i>
+      <h3>No technicians found</h3>
+      <p>Adjust your search filters or create a technician account.</p>
+      <a href="{{ url_for('admin.technician_add') }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Add Technician</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

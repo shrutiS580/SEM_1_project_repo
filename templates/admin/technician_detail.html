@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ tech.name }} — Technician Profile{% endblock %}
+{% block page_title %}{{ tech.name }}{% endblock %}
+{% block page_subtitle %}{{ tech.tech_id }} &middot; {{ tech.designation }} &middot; {{ tech.department }}{% endblock %}
+
+{% block topbar_actions %}
+  {% if tech.is_active_account %}
+  <a href="{{ url_for('admin.work_order_add', technician_id=tech.id) }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus"></i><span>Assign Work Order</span>
+  </a>
+  {% endif %}
+  <a href="{{ url_for('admin.technician_edit', tech_pk=tech.id) }}" class="btn btn-secondary btn-sm">
+    <i class="fa-regular fa-pen-to-square"></i><span>Edit</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Account Status</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-shield-halved"></i></span></div>
+    <div>
+      {% if tech.is_active_account %}
+        <span class="badge badge-success" style="font-size:13px;padding:5px 12px;">Active</span>
+      {% else %}
+        <span class="badge badge-muted" style="font-size:13px;padding:5px 12px;">Inactive</span>
+      {% endif %}
+    </div>
+    <div class="stat-foot">Joined {{ tech.joining_date.strftime('%d %b %Y') if tech.joining_date else '—' }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Pending / Active</span><span class="stat-icon stat-icon-warning"><i class="fa-solid fa-hourglass-half"></i></span></div>
+    <div class="stat-value">{{ active_orders|length }}</div>
+    <div class="stat-foot">Open assigned work orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Completed Orders</span><span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span></div>
+    <div class="stat-value">{{ completed_orders|length }}</div>
+    <div class="stat-foot">Verified closed assignments</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Hours Logged</span><span class="stat-icon stat-icon-info"><i class="fa-regular fa-clock"></i></span></div>
+    <div class="stat-value">{{ '%.1f'|format(total_hours) }}</div>
+    <div class="stat-foot">On completed work orders</div>
+  </div>
+</div>
+
+<div class="grid-side-main">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-id-badge"></i> Profile Details</h2>
+      <form method="POST" action="{{ url_for('admin.technician_toggle_status', tech_pk=tech.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="detail">
+        <button type="submit" class="btn {{ 'btn-warning' if tech.is_active_account else 'btn-soft' }} btn-sm"
+          data-confirm-form
+          data-confirm-title="{{ 'Deactivate Account' if tech.is_active_account else 'Activate Account' }}"
+          data-confirm-message="{{ 'Deactivate ' ~ tech.name ~ '?' if tech.is_active_account else 'Activate ' ~ tech.name ~ '?' }}"
+          data-confirm-label="{{ 'Deactivate' if tech.is_active_account else 'Activate' }}"
+          data-confirm-btn-class="{{ 'btn-danger-solid' if tech.is_active_account else 'btn-primary' }}">
+          {{ 'Deactivate' if tech.is_active_account else 'Activate' }}
+        </button>
+      </form>
+    </div>
+    <div class="card-body">
+      <div class="detail-grid" style="grid-template-columns:1fr;">
+        <div><div class="detail-item-label">Technician ID</div><div class="detail-item-value"><span class="table-code">{{ tech.tech_id }}</span></div></div>
+        <div><div class="detail-item-label">Email Address</div><div class="detail-item-value">{{ tech.email }}</div></div>
+        <div><div class="detail-item-label">Phone</div><div class="detail-item-value">{{ tech.phone or '—' }}</div></div>
+        <div><div class="detail-item-label">Department</div><div class="detail-item-value">{{ tech.department }}</div></div>
+        <div><div class="detail-item-label">Designation</div><div class="detail-item-value">{{ tech.designation }}</div></div>
+        <div><div class="detail-item-label">Last Login</div><div class="detail-item-value">{{ tech.last_login_at.strftime('%d %b %Y, %H:%M UTC') if tech.last_login_at else 'Never signed in' }}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Active Assignments ({{ active_orders|length }})</h2>
+    </div>
+    <div class="card-body card-body-tight">
+      {% if active_orders %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Order ID</th><th>Task &amp; Machine</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for wo in active_orders %}
+            <tr>
+              <td><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+              <td>
+                <div class="cell-primary"><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+                <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+              </td>
+              <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+              <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+              <td>
+                {% if wo.due_date %}{{ wo.due_date.strftime('%d %b') }}{% else %}—{% endif %}
+                {% if wo.is_overdue %}<span class="badge badge-danger">Overdue</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fa-solid fa-circle-check"></i><h3>No active assignments</h3><p>This technician has no pending work orders.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Completed Work History ({{ completed_orders|length }})</h2>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if completed_orders %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Order ID</th><th>Task &amp; Machine</th><th>Type</th><th>Actual Hours</th><th>Completed On</th></tr></thead>
+        <tbody>
+          {% for wo in completed_orders %}
+          <tr>
+            <td><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+            <td>
+              <div class="cell-primary"><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+              <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+            </td>
+            <td>{{ wo.maintenance_type }}</td>
+            <td>{{ '%.1f hrs'|format(wo.actual_hours) if wo.actual_hours is not none else '—' }}</td>
+            <td>{{ wo.completed_at.strftime('%d %b %Y') if wo.completed_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-folder-open"></i><h3>No completed work orders yet</h3></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

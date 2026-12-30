@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Records{% endblock %}
+{% block page_title %}Maintenance Records{% endblock %}
+{% block page_subtitle %}Centralized log of technician inspections, repairs, parts replaced, and costs{% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" class="btn btn-secondary btn-sm no-print" data-print-page>
+    <i class="fa-solid fa-print"></i><span>Print</span>
+  </button>
+  <a href="{{ url_for('admin.export_csv', dataset='maintenance-records') }}" class="btn btn-primary btn-sm no-print">
+    <i class="fa-solid fa-file-csv"></i><span>Export CSV</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('admin.maintenance_records') }}" class="filter-bar no-print">
+  <div class="filter-group filter-search">
+    <label for="q">Search Records</label>
+    <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Work order, machine, parts, technician, or text...">
+  </div>
+  <div class="filter-group">
+    <label for="note_type">Note Type</label>
+    <select id="note_type" name="note_type" class="form-select">
+      <option value="">All Categories</option>
+      {% for nt in note_types %}<option value="{{ nt }}" {% if filters.note_type == nt %}selected{% endif %}>{{ nt }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="department">Department</label>
+    <select id="department" name="department" class="form-select">
+      <option value="">All Departments</option>
+      {% for dept in departments %}<option value="{{ dept }}" {% if filters.department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a href="{{ url_for('admin.maintenance_records') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Log Entries ({{ records|length }})</h2>
+    <span class="badge badge-success">Filtered Total Cost: ₹{{ '{:,.2f}'.format(total_cost) }}</span>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if records %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Work Order &amp; Machine</th>
+            <th>Category</th>
+            <th>Logged By</th>
+            <th>Findings &amp; Parts</th>
+            <th>Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td style="white-space:nowrap;">{{ r.created_at.strftime('%d %b %Y') }}<div class="cell-sub">{{ r.created_at.strftime('%H:%M') }}</div></td>
+            <td>
+              <a href="{{ url_for('admin.work_order_detail', wo_pk=r.work_order_id) }}" class="table-code">{{ r.work_order.order_id }}</a>
+              <div class="cell-sub">{{ r.work_order.machine.machine_id }} &middot; {{ r.work_order.machine.name }}</div>
+            </td>
+            <td><span class="badge badge-info">{{ r.note_type }}</span></td>
+            <td>{{ r.author.name }}<div class="cell-sub">{{ 'Admin' if r.author.is_admin else r.author.tech_id }}</div></td>
+            <td style="max-width:360px;">
+              <div>{{ r.content }}</div>
+              {% if r.parts_used %}<div class="cell-sub" style="margin-top:3px;"><i class="fa-solid fa-box"></i> Parts: {{ r.parts_used }}</div>{% endif %}
+            </td>
+            <td style="white-space:nowrap;">
+              {% if r.cost and r.cost > 0 %}<strong>₹{{ '{:,.2f}'.format(r.cost) }}</strong>{% else %}<span class="cell-sub">—</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-screwdriver-wrench"></i>
+      <h3>No maintenance records match</h3>
+      <p>Try adjusting your search filters.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

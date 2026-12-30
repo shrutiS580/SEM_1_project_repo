@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Real-time overview of machines, technicians, and maintenance operations{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.work_order_add') }}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-plus"></i><span>New Work Order</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- All 10 Required Dashboard Statistics -->
+<section class="stats-grid" aria-label="Plant Statistics">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Machines</span>
+      <span class="stat-icon stat-icon-green"><i class="fa-solid fa-gears"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.total_machines }}</div>
+    <div class="stat-foot">{{ stats.inactive_machines }} inactive in registry</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Running Machines</span>
+      <span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-play"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.running_machines }}</div>
+    <div class="stat-foot">
+      {% if stats.total_machines > 0 %}
+        {{ ((stats.running_machines / stats.total_machines) * 100)|round(0)|int }}% operational
+      {% else %}0% operational{% endif %}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Under Maintenance</span>
+      <span class="stat-icon stat-icon-warning"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.maintenance_machines }}</div>
+    <div class="stat-foot">Scheduled or active service</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Breakdown Machines</span>
+      <span class="stat-icon stat-icon-danger"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.breakdown_machines }}</div>
+    <div class="stat-foot">Immediate attention needed</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Technicians</span>
+      <span class="stat-icon stat-icon-info"><i class="fa-solid fa-users-gear"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.total_technicians }}</div>
+    <div class="stat-foot">Registered maintenance staff</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Active Technicians</span>
+      <span class="stat-icon stat-icon-green"><i class="fa-solid fa-user-check"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.active_technicians }}</div>
+    <div class="stat-foot">Available for assignments</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Pending Work Orders</span>
+      <span class="stat-icon stat-icon-warning"><i class="fa-solid fa-hourglass-half"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.pending_wo }}</div>
+    <div class="stat-foot">Awaiting technician start</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">In Progress Orders</span>
+      <span class="stat-icon stat-icon-info"><i class="fa-solid fa-spinner"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.in_progress_wo }}</div>
+    <div class="stat-foot">{{ stats.on_hold_wo }} currently on hold</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Completed Orders</span>
+      <span class="stat-icon stat-icon-green"><i class="fa-solid fa-circle-check"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.completed_wo }}</div>
+    <div class="stat-foot">Closed maintenance tasks</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">High Priority Orders</span>
+      <span class="stat-icon stat-icon-danger"><i class="fa-solid fa-bolt"></i></span>
+    </div>
+    <div class="stat-value">{{ stats.high_priority_wo }}</div>
+    <div class="stat-foot">{{ stats.overdue_wo }} overdue active order(s)</div>
+  </div>
+</section>
+
+<!-- Charts Row -->
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Monthly Maintenance Trend</h2>
+      <a href="{{ url_for('admin.reports') }}" class="btn btn-soft btn-sm">Full Reports</a>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="monthlyTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-chart-pie"></i> Machine Status Overview</h2>
+      <a href="{{ url_for('admin.machines') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm">
+        <canvas id="machineStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Priority & Work Order Status Charts -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-flag"></i> Priority-Wise Maintenance Overview</h2>
+    </div>
+    <div class="card-body">
+      <div class="chart-box-sm">
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-list-check"></i> Work Order Status Breakdown</h2>
+    </div>
+    <div class="card-body">
+      {% set total_wo_all = (stats.pending_wo + stats.in_progress_wo + stats.on_hold_wo + stats.completed_wo + stats.cancelled_wo) or 1 %}
+      <div class="progress-row">
+        <div class="progress-head"><span>Completed</span><span>{{ stats.completed_wo }}</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:{{ (stats.completed_wo / total_wo_all * 100)|round(1) }}%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span>In Progress</span><span>{{ stats.in_progress_wo }}</span></div>
+        <div class="progress-track"><div class="progress-fill fill-info" style="width:{{ (stats.in_progress_wo / total_wo_all * 100)|round(1) }}%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span>Pending</span><span>{{ stats.pending_wo }}</span></div>
+        <div class="progress-track"><div class="progress-fill fill-warning" style="width:{{ (stats.pending_wo / total_wo_all * 100)|round(1) }}%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span>On Hold</span><span>{{ stats.on_hold_wo }}</span></div>
+        <div class="progress-track"><div class="progress-fill fill-muted" style="width:{{ (stats.on_hold_wo / total_wo_all * 100)|round(1) }}%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span>Cancelled</span><span>{{ stats.cancelled_wo }}</span></div>
+        <div class="progress-track"><div class="progress-fill fill-danger" style="width:{{ (stats.cancelled_wo / total_wo_all * 100)|round(1) }}%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Work Assignments & Technician Overview -->
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clipboard-check"></i> Recent Work Assignments</h2>
+      <a href="{{ url_for('admin.work_orders') }}" class="btn btn-secondary btn-sm">All Work Orders</a>
+    </div>
+    <div class="card-body card-body-tight">
+      {% if recent_work_orders %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Machine &amp; Task</th>
+              <th>Technician</th>
+              <th>Priority</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wo in recent_work_orders %}
+            <tr>
+              <td><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+              <td>
+                <div class="cell-primary"><a href="{{ url_for('admin.work_order_detail', wo_pk=wo.id) }}">{{ wo.title }}</a></div>
+                <div class="cell-sub">{{ wo.machine.machine_id }} &middot; {{ wo.machine.name }}</div>
+              </td>
+              <td>
+                {% if wo.technician %}
+                  {{ wo.technician.name }}
+                {% else %}
+                  <span class="cell-sub">Unassigned</span>
+                {% endif %}
+              </td>
+              <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+              <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-clipboard"></i>
+        <h3>No work orders yet</h3>
+        <p>Create your first work order to start tracking maintenance.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Maintenance Activities</h2>
+      <a href="{{ url_for('admin.activity_log') }}" class="btn btn-secondary btn-sm">Audit Log</a>
+    </div>
+    <div class="card-body">
+      {% if recent_activities %}
+      <div class="timeline">
+        {% for act in recent_activities %}
+        <div class="timeline-item">
+          <span class="timeline-dot">
+            <i class="fa-solid {% if 'LOGIN' in act.action %}fa-right-to-bracket{% elif 'MACHINE' in act.action %}fa-gear{% elif 'TECH' in act.action %}fa-user-gear{% elif 'NOTE' in act.action %}fa-note-sticky{% else %}fa-clipboard-check{% endif %}"></i>
+          </span>
+          <div class="timeline-content">
+            <p class="timeline-text">{{ act.description }}</p>
+            <div class="timeline-meta">
+              {{ act.user.name if act.user else 'System' }} &middot; {{ act.created_at.strftime('%d %b %Y, %H:%M') }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="cell-sub">No recent activities recorded.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Technician Activity Overview -->
+<div class="card mb-0">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-users-gear"></i> Technician Activity Overview</h2>
+    <a href="{{ url_for('admin.technicians') }}" class="btn btn-secondary btn-sm">Manage Technicians</a>
+  </div>
+  <div class="card-body card-body-tight">
+    {% if tech_overview %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Technician</th>
+            <th>Department</th>
+            <th>Account Status</th>
+            <th>Active Assignments</th>
+            <th>Completed Work</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in tech_overview %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="user-avatar user-avatar-sm">{{ item.user.name[:2]|upper }}</span>
+                <div>
+                  <div class="cell-primary">{{ item.user.name }}</div>
+                  <div class="cell-sub">{{ item.user.tech_id }} &middot; {{ item.user.designation }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ item.user.department }}</td>
+            <td>
+              {% if item.user.is_active_account %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-muted">Inactive</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ item.active_count }}</strong> active</td>
+            <td><strong>{{ item.completed_count }}</strong> completed</td>
+            <td>
+              <a href="{{ url_for('admin.technician_detail', tech_pk=item.user.id) }}" class="btn btn-soft btn-sm">View Profile</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-users"></i>
+      <h3>No technicians registered</h3>
+      <p>Add technician accounts to assign work orders.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data|tojson }};
+  const P = window.MaintainIQCharts.palette;
+
+  // Monthly Trend Line/Bar Chart
+  new Chart(document.getElementById("monthlyTrendChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.monthly.labels,
+      datasets: [
+        {
+          label: "Work Orders Created",
+          data: chartData.monthly.created,
+          backgroundColor: "rgba(27, 122, 78, 0.78)",
+          borderRadius: 6,
+          maxBarThickness: 32,
+        },
+        {
+          label: "Work Orders Completed",
+          data: chartData.monthly.completed,
+          backgroundColor: "rgba(62, 176, 121, 0.48)",
+          borderColor: P.green,
+          borderWidth: 1,
+          borderRadius: 6,
+          maxBarThickness: 32,
+        },
+      ],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5d7469" }, grid: { color: "#e6f0ea" } },
+        x: { ticks: { color: "#5d7469" }, grid: { display: false } },
+      },
+    },
+  });
+
+  // Machine Status Doughnut
+  new Chart(document.getElementById("machineStatusChart"), {
+    type: "doughnut",
+    data: {
+      labels: chartData.machine_status.labels,
+      datasets: [{
+        data: chartData.machine_status.values,
+        backgroundColor: [P.green, P.amber, P.red, P.slate],
+        borderColor: "#ffffff",
+        borderWidth: 2,
+      }],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      cutout: "62%",
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12, color: "#3d5449" } } },
+    },
+  });
+
+  // Priority Bar Chart
+  new Chart(document.getElementById("priorityChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.priority.labels,
+      datasets: [{
+        label: "Work Orders",
+        data: chartData.priority.values,
+        backgroundColor: ["#74b897", P.teal, P.amber, P.red],
+        borderRadius: 6,
+        maxBarThickness: 44,
+      }],
+    },
+    options: {
+      ...window.MaintainIQCharts.baseOptions,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5d7469" }, grid: { color: "#e6f0ea" } },
+        x: { ticks: { color: "#5d7469" }, grid: { display: false } },
+      },
+    },
+  });
+</script>
+{% endblock %}

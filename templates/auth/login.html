@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — MaintainIQ</title>
+  <meta name="description" content="Sign in to MaintainIQ — Industrial Maintenance Management System">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-shell">
+      <section class="auth-brand-panel">
+        <div>
+          <div class="auth-logo-row">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="MaintainIQ Logo">
+            <div>
+              <div class="auth-brand-name">MaintainIQ</div>
+              <div class="auth-brand-sub">Industrial Maintenance Management System</div>
+            </div>
+          </div>
+
+          <h2 class="auth-hero-title">Keep every machine running safely and efficiently.</h2>
+          <p class="auth-hero-copy">
+            Centralized plant maintenance tracking for equipment health, technician work orders,
+            preventive schedules, and real-time operational analytics.
+          </p>
+
+          <ul class="auth-feature-list">
+            <li><i class="fa-solid fa-gears"></i><span>Real-time machine health &amp; status registry</span></li>
+            <li><i class="fa-solid fa-clipboard-check"></i><span>End-to-end work order dispatch &amp; tracking</span></li>
+            <li><i class="fa-solid fa-users-gear"></i><span>Role-based access for admins &amp; technicians</span></li>
+            <li><i class="fa-solid fa-chart-line"></i><span>Maintenance analytics, reports &amp; audit logs</span></li>
+          </ul>
+        </div>
+        <div class="auth-panel-foot">
+          MaintainIQ &middot; Secure Role-Protected Industrial Platform
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <h1>Sign in to your account</h1>
+        <p class="auth-form-lead">Enter your registered email and password to access your workspace.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category if category in ('success','danger','warning','info') else 'info' }}">
+                  <div class="alert-body">
+                    <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                    <span>{{ message }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="form-group mb-16">
+            <label class="form-label" for="{{ form.email.id }}">Email Address</label>
+            <div class="input-icon-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="name@maintainiq.local", autocomplete="username") }}
+            </div>
+            {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group mb-16">
+            <label class="form-label" for="{{ form.password.id }}">Password</label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-lock"></i>
+              {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password", autocomplete="current-password") }}
+            </div>
+            {% for err in form.password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="checkbox-row mb-20">
+            {{ form.remember(id="rememberMe") }}
+            <label for="rememberMe">Keep me signed in on this device</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <div class="auth-demo-box">
+          <strong>Default Demo Credentials (documented in README):</strong><br>
+          Admin: <code>admin@maintainiq.local</code> / <code>Admin@123</code><br>
+          Technician: <code>rajesh.kulkarni@maintainiq.local</code> / <code>Tech@101</code>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

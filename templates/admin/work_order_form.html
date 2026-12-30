@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create Work Order' if mode == 'add' else 'Edit Work Order' }}{% endblock %}
+{% block page_title %}{{ 'Create Work Order' if mode == 'add' else 'Edit Work Order — ' ~ work_order.order_id }}{% endblock %}
+{% block page_subtitle %}{{ 'Assign a maintenance task to a machine and technician' if mode == 'add' else 'Update assignment, priority, schedule, or status' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:880px;">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-clipboard-check"></i> Work Order Specification</h2>
+    <a href="{{ url_for('admin.work_orders') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Work Orders</a>
+  </div>
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.title.id }}">Work Order Title <span class="req">*</span></label>
+          {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else ""), placeholder="e.g., Replace Hydraulic Manifold Pressure Relief Valve") }}
+          {% for err in form.title.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.machine_id.id }}">Machine <span class="req">*</span></label>
+          {{ form.machine_id(class="form-select" + (" is-invalid" if form.machine_id.errors else "")) }}
+          {% for err in form.machine_id.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.technician_id.id }}">Assign Technician</label>
+          {{ form.technician_id(class="form-select" + (" is-invalid" if form.technician_id.errors else "")) }}
+          <span class="form-hint">Only active technicians appear for new assignments.</span>
+          {% for err in form.technician_id.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.maintenance_type.id }}">Maintenance Type <span class="req">*</span></label>
+          {{ form.maintenance_type(class="form-select") }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.priority.id }}">Priority Level <span class="req">*</span></label>
+          {{ form.priority(class="form-select") }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.status.id }}">Status <span class="req">*</span></label>
+          {{ form.status(class="form-select") }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.due_date.id }}">Target Due Date</label>
+          {{ form.due_date(class="form-control" + (" is-invalid" if form.due_date.errors else ""), type="date") }}
+          {% for err in form.due_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.estimated_hours.id }}">Estimated Hours</label>
+          {{ form.estimated_hours(class="form-control" + (" is-invalid" if form.estimated_hours.errors else ""), type="number", step="0.25", placeholder="e.g., 4.0") }}
+          {% for err in form.estimated_hours.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.actual_hours.id }}">Actual Hours</label>
+          {{ form.actual_hours(class="form-control" + (" is-invalid" if form.actual_hours.errors else ""), type="number", step="0.25", placeholder="Optional") }}
+          {% for err in form.actual_hours.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.description.id }}">Work Scope &amp; Safety Instructions <span class="req">*</span></label>
+          {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="4", placeholder="Describe fault symptoms, required lockout/tagout steps, tools, or inspection checklist...") }}
+          {% for err in form.description.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('admin.work_orders') if mode == 'add' else url_for('admin.work_order_detail', wo_pk=work_order.id) }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> {{ 'Create Work Order' if mode == 'add' else 'Update Work Order' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

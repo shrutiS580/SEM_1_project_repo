@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add Machine' if mode == 'add' else 'Edit Machine' }}{% endblock %}
+{% block page_title %}{{ 'Add New Machine' if mode == 'add' else 'Edit Machine — ' ~ machine.machine_id }}{% endblock %}
+{% block page_subtitle %}{{ 'Register an industrial asset in MaintainIQ' if mode == 'add' else 'Update machine specifications and status' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px;">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fa-solid fa-gears"></i> Machine Information</h2>
+    <a href="{{ url_for('admin.machines') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Machines</a>
+  </div>
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.machine_id.id }}">Machine ID <span class="req">*</span></label>
+          {{ form.machine_id(class="form-control" + (" is-invalid" if form.machine_id.errors else ""), placeholder="e.g., MCH-113") }}
+          <span class="form-hint">Must be unique across the entire plant.</span>
+          {% for err in form.machine_id.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.name.id }}">Machine Name <span class="req">*</span></label>
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="e.g., Mazak CNC Milling Center") }}
+          {% for err in form.name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.machine_type.id }}">Machine Type <span class="req">*</span></label>
+          {{ form.machine_type(class="form-select" + (" is-invalid" if form.machine_type.errors else "")) }}
+          {% for err in form.machine_type.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.department.id }}">Department <span class="req">*</span></label>
+          {{ form.department(class="form-select" + (" is-invalid" if form.department.errors else "")) }}
+          {% for err in form.department.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.location.id }}">Location / Bay <span class="req">*</span></label>
+          {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else ""), placeholder="e.g., Hall A - Bay 04") }}
+          {% for err in form.location.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.installation_date.id }}">Installation Date <span class="req">*</span></label>
+          {{ form.installation_date(class="form-control" + (" is-invalid" if form.installation_date.errors else ""), type="date") }}
+          {% for err in form.installation_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.status.id }}">Machine Status <span class="req">*</span></label>
+          {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+          {% for err in form.status.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.description.id }}">Technical Description</label>
+          {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), placeholder="Specifications, capacity, safety notes, or OEM details...") }}
+          {% for err in form.description.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('admin.machines') if mode == 'add' else url_for('admin.machine_detail', machine_pk=machine.id) }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> {{ 'Save Machine' if mode == 'add' else 'Update Machine' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

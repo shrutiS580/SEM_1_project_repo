@@ -1,201 +1,108 @@
-
-from flask import Flask, render_template, request, redirect, url_for, session, flash
-from database import get_db_connection
-from werkzeug.security import check_password_hash
-from functools import wraps
 import os
+from datetime import datetime
 
-app = Flask(__name__)
+from flask import Flask, render_template, redirect, url_for, flash
+from flask_login import LoginManager, current_user, logout_user
+from flask_wtf.csrf import CSRFProtect, CSRFError
 
-app.secret_key = os.getenv(
-    "FLASK_SECRET_KEY",
-    "maintainiq-development-secret-change-later"
-)
+from config import Config
+from models import db, User
+from seed import seed_database
+from utils import get_badge_classes
 
-
-# -------------------------------
-# DATABASE HELPER
-# -------------------------------
-
-def get_connection():
-    connection = get_db_connection()
-
-    if connection is None:
-        raise RuntimeError("Unable to connect to MaintainIQ database.")
-
-    return connection
+login_manager = LoginManager()
+csrf = CSRFProtect()
 
 
-# -------------------------------
-# LOGIN REQUIRED
-# -------------------------------
+def create_app(config_class=Config, seed: bool = True) -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(config_class)
 
-def login_required(role=None):
+    db.init_app(app)
+    csrf.init_app(app)
+    login_manager.init_app(app)
 
-    def decorator(function):
+    login_manager.login_view = "auth.login"
+    login_manager.login_message = "Please sign in to continue."
+    login_manager.login_message_category = "warning"
+    login_manager.session_protection = "strong"
 
-        @wraps(function)
-        def wrapper(*args, **kwargs):
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        if not user_id or not user_id.isdigit():
+            return None
+        user = db.session.get(User, int(user_id))
+        if user and not user.is_active_account:
+            return None
+        return user
 
-            if "user_id" not in session:
-                return redirect(url_for("login"))
+    # Register blueprints
+    from routes.auth import auth_bp
+    from routes.admin import admin_bp
+    from routes.technician import technician_bp
 
-            if role and session.get("role") != role:
-                return redirect(url_for("login"))
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(technician_bp)
 
-            return function(*args, **kwargs)
+    # Global template context
+    @app.context_processor
+    def inject_globals():
+        return {
+            "badges": get_badge_classes(),
+            "current_year": datetime.now().year,
+            "app_name": "MaintainIQ",
+            "app_subtitle": "Industrial Maintenance Management System",
+        }
 
-        return wrapper
+    # Security response headers
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
 
-    return decorator
+    # Ensure deactivated users logged in previously are immediately evicted
+    @app.before_request
+    def check_active_account():
+        if current_user.is_authenticated and not current_user.is_active_account:
+            logout_user()
+            flash("Your account has been deactivated by an administrator.", "danger")
+            return redirect(url_for("auth.login"))
 
+    # Error handlers
+    @app.errorhandler(403)
+    def forbidden(_err):
+        return render_template("errors/403.html"), 403
 
-# -------------------------------
-# HOME / ROLE SELECTION
-# -------------------------------
+    @app.errorhandler(404)
+    def not_found(_err):
+        return render_template("errors/404.html"), 404
 
-@app.route("/")
-def login():
-    return render_template("login.html")
+    @app.errorhandler(500)
+    def internal_error(_err):
+        db.session.rollback()
+        return render_template("errors/500.html"), 500
 
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(err):
+        flash("Security validation failed (invalid or expired CSRF token). Please try again.", "danger")
+        return redirect(url_for("auth.index")), 400
 
-# -------------------------------
-# ADMIN LOGIN PAGE
-# -------------------------------
+    if seed:
+        seed_database(app)
+    else:
+        with app.app_context():
+            db.create_all()
 
-@app.route("/admin-login", methods=["GET", "POST"])
-def admin_login():
-
-    if request.method == "POST":
-
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
-
-        connection = get_connection()
-        cursor = connection.cursor(dictionary=True)
-
-        try:
-            cursor.execute(
-                """
-                SELECT user_id, full_name, email, password_hash, role
-                FROM users
-                WHERE email = %s AND role = 'admin' AND is_active = TRUE
-                """,
-                (email,)
-            )
-
-            user = cursor.fetchone()
-
-        finally:
-            cursor.close()
-            connection.close()
-
-        if user and check_password_hash(user["password_hash"], password):
-
-            session.clear()
-            session["user_id"] = user["user_id"]
-            session["name"] = user["full_name"]
-            session["email"] = user["email"]
-            session["role"] = user["role"]
-
-            return redirect(url_for("admin_dashboard"))
-
-        flash("Invalid administrator email or password.", "error")
-
-    return render_template("admin_login.html")
-
-
-# -------------------------------
-# TECHNICIAN LOGIN PAGE
-# -------------------------------
-
-@app.route("/technician-login", methods=["GET", "POST"])
-def technician_login():
-
-    if request.method == "POST":
-
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "")
-
-        connection = get_connection()
-        cursor = connection.cursor(dictionary=True)
-
-        try:
-            cursor.execute(
-                """
-                SELECT user_id, full_name, email, password_hash, role
-                FROM users
-                WHERE email = %s
-                AND role = 'technician'
-                AND is_active = TRUE
-                """,
-                (email,)
-            )
-
-            user = cursor.fetchone()
-
-        finally:
-            cursor.close()
-            connection.close()
-
-        if user and check_password_hash(user["password_hash"], password):
-
-            session.clear()
-            session["user_id"] = user["user_id"]
-            session["name"] = user["full_name"]
-            session["email"] = user["email"]
-            session["role"] = user["role"]
-
-            return redirect(url_for("technician_dashboard"))
-
-        flash("Invalid technician email or password.", "error")
-
-    return render_template("technician_login.html")
+    return app
 
 
-# -------------------------------
-# ADMIN DASHBOARD
-# -------------------------------
-
-@app.route("/admin-dashboard")
-@login_required("admin")
-def admin_dashboard():
-
-    return render_template(
-        "dashboard.html",
-        username=session.get("name")
-    )
-
-
-# -------------------------------
-# TECHNICIAN DASHBOARD
-# -------------------------------
-
-@app.route("/technician-dashboard")
-@login_required("technician")
-def technician_dashboard():
-
-    return render_template(
-        "technician.html",
-        username=session.get("name")
-    )
-
-
-# -------------------------------
-# LOGOUT
-# -------------------------------
-
-@app.route("/logout")
-def logout():
-
-    session.clear()
-
-    return redirect(url_for("login"))
-
-
-# -------------------------------
-# RUN FLASK
-# -------------------------------
+app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host=host, port=port, debug=debug)

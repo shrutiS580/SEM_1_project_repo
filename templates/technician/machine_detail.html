@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ machine.machine_id }} — Equipment Details{% endblock %}
+{% block page_title %}{{ machine.name }}{% endblock %}
+{% block page_subtitle %}Read-only equipment specs related to your assigned work orders{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('technician.work_orders') }}" class="btn btn-secondary btn-sm">
+    <i class="fa-solid fa-arrow-left"></i><span>Back to Work Orders</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="grid-side-main">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-gears"></i> Machine Specifications</h2>
+      <span class="badge {{ badges.machine_status[machine.status] }}">{{ machine.status }}</span>
+    </div>
+    <div class="card-body">
+      <div class="detail-grid" style="grid-template-columns:1fr;">
+        <div><div class="detail-item-label">Machine ID</div><div class="detail-item-value"><span class="table-code">{{ machine.machine_id }}</span></div></div>
+        <div><div class="detail-item-label">Machine Type</div><div class="detail-item-value">{{ machine.machine_type }}</div></div>
+        <div><div class="detail-item-label">Department</div><div class="detail-item-value">{{ machine.department }}</div></div>
+        <div><div class="detail-item-label">Location</div><div class="detail-item-value">{{ machine.location }}</div></div>
+        <div><div class="detail-item-label">Installation Date</div><div class="detail-item-value">{{ machine.installation_date.strftime('%d %b %Y') }}</div></div>
+        <div><div class="detail-item-label">Technical Description</div><div class="detail-item-value" style="color:var(--text-secondary);">{{ machine.description or '—' }}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> My Work Orders on This Machine</h2>
+    </div>
+    <div class="card-body card-body-tight">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Order ID</th><th>Task</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for wo in my_work_orders %}
+            <tr>
+              <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="table-code">{{ wo.order_id }}</a></td>
+              <td><a href="{{ url_for('technician.work_order_detail', wo_pk=wo.id) }}" class="cell-primary">{{ wo.title }}</a><div class="cell-sub">{{ wo.maintenance_type }}</div></td>
+              <td><span class="badge {{ badges.priority[wo.priority] }}">{{ wo.priority }}</span></td>
+              <td><span class="badge {{ badges.wo_status[wo.status] }}">{{ wo.status }}</span></td>
+              <td>{{ wo.due_date.strftime('%d %b %Y') if wo.due_date else '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

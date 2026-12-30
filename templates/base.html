@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MaintainIQ{% endblock %} — {{ app_name }}</title>
+  <meta name="description" content="MaintainIQ Industrial Maintenance Management System">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="MaintainIQ Logo">
+        <div>
+          <div class="brand-title">{{ app_name }}</div>
+          <div class="brand-subtitle">Industrial Maintenance</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        {% if current_user.is_admin %}
+          <div class="nav-section-label">Overview</div>
+          <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+          </a>
+
+          <div class="nav-section-label">Asset &amp; Operations</div>
+          <a href="{{ url_for('admin.machines') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.machine') %}active{% endif %}">
+            <i class="fa-solid fa-gears"></i><span>Machines</span>
+          </a>
+          <a href="{{ url_for('admin.technicians') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.technician') %}active{% endif %}">
+            <i class="fa-solid fa-users-gear"></i><span>Technicians</span>
+          </a>
+          <a href="{{ url_for('admin.work_orders') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.work_order') %}active{% endif %}">
+            <i class="fa-solid fa-clipboard-check"></i><span>Work Orders</span>
+          </a>
+          <a href="{{ url_for('admin.maintenance_records') }}" class="nav-link {% if request.endpoint == 'admin.maintenance_records' %}active{% endif %}">
+            <i class="fa-solid fa-screwdriver-wrench"></i><span>Maintenance Records</span>
+          </a>
+
+          <div class="nav-section-label">Analytics &amp; Governance</div>
+          <a href="{{ url_for('admin.reports') }}" class="nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+            <i class="fa-solid fa-chart-column"></i><span>Reports &amp; Analytics</span>
+          </a>
+          <a href="{{ url_for('admin.activity_log') }}" class="nav-link {% if request.endpoint == 'admin.activity_log' %}active{% endif %}">
+            <i class="fa-solid fa-clock-rotate-left"></i><span>Activity Log</span>
+          </a>
+        {% else %}
+          <div class="nav-section-label">Technician Workspace</div>
+          <a href="{{ url_for('technician.dashboard') }}" class="nav-link {% if request.endpoint == 'technician.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+          </a>
+          <a href="{{ url_for('technician.work_orders') }}" class="nav-link {% if request.endpoint in ('technician.work_orders', 'technician.work_order_detail', 'technician.machine_detail') %}active{% endif %}">
+            <i class="fa-solid fa-clipboard-list"></i><span>My Work Orders</span>
+          </a>
+          <a href="{{ url_for('technician.history') }}" class="nav-link {% if request.endpoint == 'technician.history' %}active{% endif %}">
+            <i class="fa-solid fa-clock-rotate-left"></i><span>Work History</span>
+          </a>
+        {% endif %}
+
+        <div class="nav-section-label">Account</div>
+        <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+          <i class="fa-solid fa-user-shield"></i><span>Profile &amp; Security</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">{{ current_user.name[:2]|upper }}</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name">{{ current_user.name }}</div>
+            <div class="sidebar-user-role">
+              {{ 'Administrator' if current_user.is_admin else (current_user.tech_id or 'Technician') }}
+            </div>
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-sm btn-block">
+            <i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebarToggle" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title-block">
+            <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+            <p class="page-subtitle">{% block page_subtitle %}{{ app_subtitle }}{% endblock %}</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          {% block topbar_actions %}{% endblock %}
+          <span class="role-pill">
+            <i class="fa-solid {% if current_user.is_admin %}fa-shield-halved{% else %}fa-wrench{% endif %}"></i>
+            {{ 'Administrator' if current_user.is_admin else 'Technician' }}
+          </span>
+        </div>
+      </header>
+
+      <main class="content-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container" role="status">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category if category in ('success','danger','warning','info') else 'info' }}">
+                  <div class="alert-body">
+                    <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                    <span>{{ message }}</span>
+                  </div>
+                  <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer">
+        <span><strong>{{ app_name }}</strong> — {{ app_subtitle }}</span>
+        <span>&copy; {{ current_year }} MaintainIQ &middot; Industrial Plant Operations</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="alert-close" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin:0;">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmModalSubmit">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
